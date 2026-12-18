@@ -1,4 +1,4 @@
-const CACHE = "cz-v1";
+const CACHE = "cz-v2";
 const SHELL = ["/", "/index.html", "/vendor/jspdf.umd.min.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

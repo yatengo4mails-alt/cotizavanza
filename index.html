@@ -273,6 +273,47 @@
   .note-fiscal{font-size:12.5px;color:var(--muted);margin:10px 0 0}
   .items-hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
   .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink);margin-top:8px}
+
+  /* Sprint 1: secciones plegables */
+  details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary h2{margin:0;flex:1}
+  details.sec>summary::after,details.cfg>summary::after,details.sub>summary::after{content:"";width:9px;height:9px;flex:0 0 9px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);margin:0 4px 3px 0;transition:transform .15s}
+  details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+  details.sec[open]>summary{margin-bottom:6px}
+  details.cfg>summary{justify-content:space-between}
+  details.sub{border-top:1px solid var(--line);margin-top:6px}
+  details.sub>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:46px;font-weight:800;font-size:14.5px}
+  details.sub>summary::-webkit-details-marker{display:none}
+  .sub-body{padding:4px 0 14px}
+  .devlist{display:grid;gap:8px}
+  .dev{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+  .dev .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  .dev small{display:block;color:var(--muted);font-size:12px}
+  .trial-bar{background:var(--accent-soft);color:var(--ink);border-bottom:1px solid var(--line);padding:8px 16px;font-size:13.5px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+  .trial-bar.warn{background:var(--amber-soft)}
+  .trial-bar button{min-height:36px;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent-dark);border-radius:9px;padding:4px 12px;font-weight:800;font-size:13px}
+  /* compuerta de acceso */
+  .gate{position:fixed;inset:0;z-index:100;background:var(--navy);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) 16px 32px}
+  .gate[hidden]{display:none}
+  .gate-card{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 20px;width:100%;max-width:440px;margin-top:4vh;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:19px}
+  .gate-brand .brandmark{width:38px;height:38px;display:grid;place-items:center;background:var(--navy);color:#fff;border-radius:10px}
+  .gate-brand .brandmark svg{width:22px;height:22px}
+  .gate h2{font-size:20px;margin:6px 0 6px}
+  .g-p{margin:0 0 12px;color:var(--ink-2);font-size:15px}
+  .g-p.small{font-size:12.5px;color:var(--muted)}
+  .g-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;background:var(--accent-dark);color:#fff;border:none;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;padding:10px 14px}
+  .g-btn.ghost{background:var(--surface);color:var(--accent-dark);border:1.5px solid var(--accent-dark)}
+  .g-btn:disabled{opacity:.5}
+  .g-msg{min-height:20px;margin:10px 0 0;font-size:14px;font-weight:700;color:var(--danger)}
+  .g-msg.ok{color:var(--good)}
+  .g-links{text-align:center;margin:12px 0 0;font-size:14px}
+  .g-link{background:none;border:none;color:var(--accent-dark);font-weight:700;text-decoration:underline;min-height:40px;padding:0 6px}
+  .plan{border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .plan b{font-size:17px;display:block}.plan small{color:var(--muted);display:block}
+  .gate .warn{margin:0 0 12px}
+  .item .nm-btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -292,6 +333,7 @@
   </div>
 </header>
 
+<div id="trial-bar" class="trial-bar" hidden><span id="trial-txt"></span> <button type="button" id="trial-pay">Ver planes</button></div>
 <div class="wrap">
 
   <!-- Primera vez -->
@@ -315,66 +357,98 @@
   </section>
   <p class="demo-note"><b>Se guarda solo:</b> tu catálogo, tus ajustes y la cotización que estás armando quedan guardados en este teléfono. Si cierras la app a medias, al abrirla la encuentras igual.</p>
 
-  <details class="card cfg" id="cfg">
-    <summary>⚙️ Ajustes: mi negocio, IVA, folio, condiciones y respaldo</summary>
-    <div class="grid2">
-      <div class="field"><label class="f" for="cfg-nombre">Nombre de tu negocio *</label><input id="cfg-nombre" type="text" maxlength="80" autocomplete="organization" placeholder="Ej. Plomería Rápida López" /></div>
-      <div class="field"><label class="f" for="cfg-giro">A qué te dedicas</label><input id="cfg-giro" type="text" maxlength="120" placeholder="Ej. Plomería residencial y comercial" /></div>
-      <div class="field"><label class="f" for="cfg-tecnico">Responsable (nombre que firma)</label><input id="cfg-tecnico" type="text" maxlength="80" autocomplete="name" /></div>
-      <div class="field"><label class="f" for="cfg-tel">WhatsApp o teléfono</label><input id="cfg-tel" type="tel" maxlength="30" autocomplete="tel" /></div>
-      <div class="field"><label class="f" for="cfg-email">Correo</label><input id="cfg-email" type="email" maxlength="80" autocomplete="email" /></div>
-      <div class="field"><label class="f" for="cfg-dir">Dirección</label><input id="cfg-dir" type="text" maxlength="160" autocomplete="street-address" /></div>
-    </div>
+  <details class="card cfg" id="cfg" data-ui="cfg">
+    <summary>⚙️ Ajustes: mi cuenta, negocio, IVA, folio, condiciones y respaldo</summary>
 
-    <div class="cfg-sec">
-      <h3>Cómo llamas a tus dos columnas de precio</h3>
-      <div class="grid2">
-        <div class="field"><label class="f" for="cfg-l1">Columna 1</label><input id="cfg-l1" type="text" maxlength="18" placeholder="Material" /><div class="hint">Ej. Equipo / material, Refacciones, Material</div></div>
-        <div class="field"><label class="f" for="cfg-l2">Columna 2</label><input id="cfg-l2" type="text" maxlength="18" placeholder="Mano de obra" /><div class="hint">Ej. Mano de obra, Servicio, Instalación</div></div>
+    <details class="sub" data-ui="cuenta" id="sub-cuenta">
+      <summary>Mi cuenta y dispositivos</summary>
+      <div class="sub-body" id="acct">
+        <p class="hint" style="margin:0 0 8px">Correo: <b id="acct-email">—</b></p>
+        <p class="hint" style="margin:0 0 8px" id="acct-state">—</p>
+        <div id="acct-devs" class="devlist"></div>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn-ghost" id="acct-pay">Suscribirme / ver planes</button>
+          <button type="button" class="btn-ghost" id="acct-logout">Cerrar sesión en este dispositivo</button>
+        </div>
+        <p class="note-fiscal">Tu cuenta permite <b>2 dispositivos</b> (por ejemplo, teléfono y computadora). Cerrar sesión libera el lugar y no borra tus cotizaciones ni tu catálogo de este dispositivo.</p>
+        <p class="note-fiscal"><b>iPhone:</b> la app instalada en la pantalla de inicio guarda sus datos <b>aparte de Safari</b>. Lo que configures en Safari no pasa a la app, y cada una cuenta como un dispositivo. Por eso: instala primero, abre la app desde el ícono y configura todo ahí. La primera apertura necesita internet.</p>
       </div>
-    </div>
+    </details>
 
-    <div class="cfg-sec">
-      <h3>IVA y folio</h3>
-      <div class="grid2">
-        <div class="field"><label class="f" for="cfg-iva">IVA por defecto (%)</label><input id="cfg-iva" type="number" min="0" max="100" step="0.01" inputmode="decimal" /><div class="hint">16% es la tasa general; 8% si aplicas el estímulo fronterizo; 0 si no cobras IVA. En cada cotización lo puedes cambiar.</div></div>
-        <div class="field"><label class="f" for="cfg-prefijo">Prefijo del folio</label><input id="cfg-prefijo" type="text" maxlength="8" placeholder="COT" /><div class="hint">Solo letras y números. Ej. COT → COT-2026-0001</div></div>
-        <div class="field"><label class="f" for="cfg-folio">Número de la cotización actual</label><input id="cfg-folio" type="number" min="1" max="99999" step="1" inputmode="numeric" /><div class="hint">Cada «Nueva cotización» suma uno.</div></div>
+    <details class="sub" data-ui="negocio" id="sub-negocio">
+      <summary>Datos de mi negocio</summary>
+      <div class="sub-body">
+        <div class="grid2">
+          <div class="field"><label class="f" for="cfg-nombre">Nombre de tu negocio *</label><input id="cfg-nombre" type="text" maxlength="80" autocomplete="organization" placeholder="Ej. Plomería Rápida López" /></div>
+          <div class="field"><label class="f" for="cfg-giro">A qué te dedicas</label><input id="cfg-giro" type="text" maxlength="120" placeholder="Ej. Plomería residencial y comercial" /></div>
+          <div class="field"><label class="f" for="cfg-tecnico">Responsable (nombre que firma)</label><input id="cfg-tecnico" type="text" maxlength="80" autocomplete="name" /></div>
+          <div class="field"><label class="f" for="cfg-tel">WhatsApp o teléfono</label><input id="cfg-tel" type="tel" maxlength="30" autocomplete="tel" /></div>
+          <div class="field"><label class="f" for="cfg-email">Correo</label><input id="cfg-email" type="email" maxlength="80" autocomplete="email" /></div>
+          <div class="field"><label class="f" for="cfg-dir">Dirección</label><input id="cfg-dir" type="text" maxlength="160" autocomplete="street-address" /></div>
+        </div>
       </div>
-      <p class="note-fiscal">CotizAvanza calcula subtotal, IVA y total. No calcula retenciones ni genera facturas (CFDI): eso lo resuelves con tu contador.</p>
-    </div>
+    </details>
 
-    <div class="cfg-sec">
-      <h3>Condiciones que salen en el PDF</h3>
-      <div class="field"><label class="f" for="cfg-cond">Una condición por línea</label><textarea id="cfg-cond" rows="6" maxlength="6000"></textarea></div>
-    </div>
-
-    <div class="cfg-sec">
-      <h3>Plantilla de servicios</h3>
-      <p class="hint" style="margin:0 0 8px">Reemplaza tu catálogo, los nombres de columnas y las condiciones. No toca los datos de tu negocio, el IVA ni el folio.</p>
-      <div class="btn-row">
-        <select class="sel" id="cfg-tpl" aria-label="Plantilla"><option value="hvac">Aire acondicionado y refrigeración (ejemplo)</option><option value="blank">En blanco</option></select>
-        <button type="button" class="btn-ghost" id="cfg-tpl-go">Cargar plantilla</button>
+    <details class="sub" data-ui="cols" id="sub-cols">
+      <summary>Nombres de mis dos columnas de precio</summary>
+      <div class="sub-body">
+        <div class="grid2">
+          <div class="field"><label class="f" for="cfg-l1">Columna 1</label><input id="cfg-l1" type="text" maxlength="18" placeholder="Material" /><div class="hint">Ej. Equipo / material, Refacciones, Material</div></div>
+          <div class="field"><label class="f" for="cfg-l2">Columna 2</label><input id="cfg-l2" type="text" maxlength="18" placeholder="Mano de obra" /><div class="hint">Ej. Mano de obra, Servicio, Instalación</div></div>
+        </div>
       </div>
-    </div>
+    </details>
 
-    <div class="cfg-sec">
-      <h3>Respaldo</h3>
-      <p class="hint" style="margin:0 0 8px">Guarda tus ajustes y tu catálogo en un archivo. Si cambias de teléfono o pierdes los datos, los recuperas con «Importar».</p>
-      <div class="btn-row">
-        <button type="button" class="btn-ghost" id="cfg-export">Exportar respaldo</button>
-        <button type="button" class="btn-ghost" id="cfg-import">Importar respaldo</button>
-        <input type="file" id="cfg-file" accept="application/json,.json" hidden />
+    <details class="sub" data-ui="iva" id="sub-iva">
+      <summary>IVA y folio</summary>
+      <div class="sub-body">
+        <div class="grid2">
+          <div class="field"><label class="f" for="cfg-iva">IVA por defecto (%)</label><input id="cfg-iva" type="number" min="0" max="100" step="0.01" inputmode="decimal" /><div class="hint">16% es la tasa general; 8% si aplicas el estímulo fronterizo; 0 si no cobras IVA. En cada cotización lo puedes cambiar.</div></div>
+          <div class="field"><label class="f" for="cfg-prefijo">Prefijo del folio</label><input id="cfg-prefijo" type="text" maxlength="8" placeholder="COT" /><div class="hint">Solo letras y números. Ej. COT → COT-2026-0001</div></div>
+          <div class="field"><label class="f" for="cfg-folio">Número de la cotización actual</label><input id="cfg-folio" type="number" min="1" max="99999" step="1" inputmode="numeric" /><div class="hint">Cada «Nueva cotización» suma uno.</div></div>
+        </div>
+        <p class="note-fiscal">CotizAvanza calcula subtotal, IVA y total. <b>No calcula retenciones ni genera facturas (CFDI)</b>: eso lo resuelves con tu contador. Las cotizaciones de esta app no son facturas.</p>
       </div>
-    </div>
+    </details>
+
+    <details class="sub" data-ui="cond" id="sub-cond">
+      <summary>Condiciones que salen en el PDF</summary>
+      <div class="sub-body">
+        <div class="field"><label class="f" for="cfg-cond">Una condición por línea</label><textarea id="cfg-cond" rows="6" maxlength="6000"></textarea></div>
+      </div>
+    </details>
+
+    <details class="sub" data-ui="tpl" id="sub-tpl">
+      <summary>Plantilla de servicios</summary>
+      <div class="sub-body">
+        <p class="hint" style="margin:0 0 8px">Reemplaza tu catálogo, los nombres de columnas y las condiciones. No toca los datos de tu negocio, el IVA ni el folio.</p>
+        <div class="btn-row">
+          <select class="sel" id="cfg-tpl" aria-label="Plantilla"><option value="hvac">Aire acondicionado y refrigeración (ejemplo)</option><option value="blank">En blanco</option></select>
+          <button type="button" class="btn-ghost" id="cfg-tpl-go">Cargar plantilla</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="sub" data-ui="resp" id="sub-resp">
+      <summary>Respaldo de mis datos</summary>
+      <div class="sub-body">
+        <p class="hint" style="margin:0 0 8px">Guarda tus ajustes y tu catálogo en un archivo. Si cambias de teléfono o pierdes los datos, los recuperas con «Importar».</p>
+        <div class="btn-row">
+          <button type="button" class="btn-ghost" id="cfg-export">Exportar respaldo</button>
+          <button type="button" class="btn-ghost" id="cfg-import">Importar respaldo</button>
+          <input type="file" id="cfg-file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+    </details>
   </details>
 
   <div class="layout">
     <div class="main">
 
       <!-- 1. Cliente -->
-      <section class="card" aria-labelledby="h-cliente">
-        <h2 id="h-cliente"><span class="step">1</span> Datos del cliente</h2>
+      <details class="card sec" data-ui="cliente" open>
+        <summary><h2 id="h-cliente"><span class="step">1</span> Datos del cliente</h2></summary>
+        <div class="sec-body">
         <p class="sub">Aparecen tal cual en el PDF y en el mensaje de WhatsApp.</p>
         <div class="grid2">
           <div class="field">
@@ -396,11 +470,13 @@
           </div>
         </div>
         <p class="err" id="err-cliente">Falta el nombre del cliente para generar el PDF.</p>
-      </section>
+      </div>
+      </details>
 
       <!-- 2. Catálogo -->
-      <section class="card" aria-labelledby="h-catalogo">
-        <h2 id="h-catalogo"><span class="step">2</span> Catálogo de servicios — tus precios</h2>
+      <details class="card sec" data-ui="catalogo">
+        <summary><h2 id="h-catalogo"><span class="step">2</span> Catálogo de servicios — tus precios</h2></summary>
+        <div class="sec-body">
         <p class="sub">Los servicios, los textos y los precios son <b>tuyos</b>: edítalos, agrega los que necesites o borra los que no uses. Si cambias un precio aquí, se actualiza en las líneas de la cotización actual que no hayas editado a mano. Todo se guarda solo en este teléfono.</p>
         <div class="chips" id="cat-chips" role="group" aria-label="Filtrar catálogo"></div>
         <div class="catalog" id="catalog"></div>
@@ -409,11 +485,13 @@
           <span class="save-status" id="save-status"></span>
         </div>
         <datalist id="cat-list"></datalist>
-      </section>
+      </div>
+      </details>
 
       <!-- 3. Detalle -->
-      <section class="card" aria-labelledby="h-detalle">
-        <h2 id="h-detalle"><span class="step">3</span> Detalle de la cotización</h2>
+      <details class="card sec" data-ui="detalle" open>
+        <summary><h2 id="h-detalle"><span class="step">3</span> Detalle de la cotización</h2></summary>
+        <div class="sec-body">
         <p class="sub">Ajusta cantidad y precios de cada concepto.</p>
         <div id="items"></div>
         <p class="items-hint">Los precios que cambies aquí valen solo para esta cotización; tu catálogo no se modifica.</p>
@@ -439,13 +517,15 @@
             <button type="button" class="btn-ghost" id="cus-add">+ Agregar concepto</button>
           </div>
         </div>
-      </section>
+      </div>
+      </details>
     </div>
 
     <div class="side">
       <!-- 4. Totales -->
-      <section class="card" aria-labelledby="h-totales">
-        <h2 id="h-totales"><span class="step">4</span> Totales y condiciones</h2>
+      <details class="card sec" data-ui="totales" open>
+        <summary><h2 id="h-totales"><span class="step">4</span> Totales y condiciones</h2></summary>
+        <div class="sec-body">
         <div class="rowline"><span id="lbl-t1">Material</span><b id="t-c1">$0</b></div>
         <div class="rowline"><span id="lbl-t2">Mano de obra</span><b id="t-c2">$0</b></div>
         <div class="rowline"><span>Subtotal</span><b id="t-subtotal">$0</b></div>
@@ -496,11 +576,13 @@
           </select>
           <span class="hint" style="margin:0" id="vigencia-hasta"></span>
         </div>
-      </section>
+      </div>
+      </details>
 
       <!-- 5. Estado -->
-      <section class="card" aria-labelledby="h-estado">
-        <h2 id="h-estado"><span class="step">5</span> Estado de la cotización</h2>
+      <details class="card sec" data-ui="estado">
+        <summary><h2 id="h-estado"><span class="step">5</span> Estado de la cotización</h2></summary>
+        <div class="sec-body">
         <p class="sub">Muévela conforme avance el trato con el cliente.</p>
         <div class="status-grid" id="status-grid">
           <button type="button" class="status-btn st-borrador" data-status="borrador" aria-pressed="true"><span class="dot"></span>Borrador</button>
@@ -508,11 +590,13 @@
           <button type="button" class="status-btn st-aprobada" data-status="aprobada" aria-pressed="false"><span class="dot"></span>Aprobada</button>
           <button type="button" class="status-btn st-anticipo" data-status="anticipo" aria-pressed="false"><span class="dot"></span>Anticipo recibido</button>
         </div>
-      </section>
+      </div>
+      </details>
 
       <!-- 6. Acciones -->
-      <section class="card" aria-labelledby="h-acciones">
-        <h2 id="h-acciones"><span class="step">6</span> PDF y envío</h2>
+      <details class="card sec" data-ui="acciones" open>
+        <summary><h2 id="h-acciones"><span class="step">6</span> PDF y envío</h2></summary>
+        <div class="sec-body">
         <div class="actions">
           <button type="button" class="btn-share" id="btn-share">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -530,18 +614,75 @@
           <p class="act-note">Para mandar el PDF como archivo, toca «Compartir PDF» y elige WhatsApp: ahí el PDF sí va adjunto, junto con el resumen. El botón verde solo envía el resumen en texto, porque WhatsApp no permite adjuntar archivos desde un enlace.</p>
           <p class="act-note">En iPhone, «Compartir PDF» también sirve para guardarlo fácil: elige «Guardar en Archivos» y quedará en tu carpeta de Archivos con el nombre del folio.</p>
         </div>
-      </section>
+      </div>
+      </details>
     </div>
   </div>
 
   <!-- Vista previa -->
-  <section class="card" aria-labelledby="h-previa">
-    <h2 id="h-previa">Vista previa del documento</h2>
+  <details class="card sec" data-ui="previa">
+        <summary><h2 id="h-previa">Vista previa del documento</h2></summary>
+        <div class="sec-body">
     <p class="sub">Así se ve la cotización que recibe el cliente. El PDF descargable lleva el mismo contenido, en formato formal.</p>
     <div class="doc" id="doc-preview"></div>
-  </section>
+  </div>
+      </details>
 
   </div><!-- /app -->
+</div>
+
+
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="g-title">
+  <div class="gate-card">
+    <div class="gate-brand"><span class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></span><b id="g-title">CotizAvanza</b></div>
+
+    <div class="gv" id="g-load"><p class="g-p">Verificando tu acceso…</p></div>
+
+    <div class="gv" id="g-login" hidden>
+      <h2>Entra a CotizAvanza</h2>
+      <p class="g-p">14 días gratis, sin tarjeta. Escribe tu correo y te mandamos un código.</p>
+      <div class="warn" id="g-ios" hidden><b>¿Usas iPhone? Instala la app ANTES de entrar.</b><br>Toca Compartir ▸ «Agregar a pantalla de inicio», abre la app desde su ícono (la primera vez necesita internet) y entra ahí con tu correo.<br>En iPhone la app instalada guarda sus datos <b>aparte de Safari</b>: lo que configures en Safari no pasa a la app, y cada una cuenta como uno de tus 2 dispositivos.</div>
+      <div class="field"><label class="f" for="g-email">Tu correo</label><input id="g-email" type="email" inputmode="email" autocomplete="email" maxlength="200" placeholder="tucorreo@ejemplo.com" /></div>
+      <button type="button" class="g-btn" id="g-send">Enviarme el código</button>
+      <p class="g-msg" id="g-msg1" role="alert"></p>
+    </div>
+
+    <div class="gv" id="g-code" hidden>
+      <h2>Escribe tu código</h2>
+      <p class="g-p">Te lo mandamos a <b id="g-sent-to"></b>. Revisa también «Spam». Vence en 10 minutos.</p>
+      <div class="field"><label class="f" for="g-code-in">Código de 6 dígitos</label><input id="g-code-in" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" /></div>
+      <button type="button" class="g-btn" id="g-verify">Entrar</button>
+      <p class="g-msg" id="g-msg2" role="alert"></p>
+      <p class="g-links"><button type="button" class="g-link" id="g-resend">Reenviar código</button> · <button type="button" class="g-link" id="g-change">Cambiar correo</button></p>
+    </div>
+
+    <div class="gv" id="g-dev" hidden>
+      <h2>Ya usas tus 2 dispositivos</h2>
+      <p class="g-p">Tu cuenta permite 2 (por ejemplo, teléfono y computadora). Quita uno para usar este.</p>
+      <div id="g-devlist" class="devlist"></div>
+      <button type="button" class="g-btn" id="g-usehere" disabled>Usar este dispositivo</button>
+      <p class="g-msg" id="g-msg3" role="alert"></p>
+      <p class="g-links"><button type="button" class="g-link" id="g-dev-cancel">Cancelar</button></p>
+    </div>
+
+    <div class="gv" id="g-block" hidden>
+      <h2 id="g-block-title">Tu prueba gratis terminó</h2>
+      <p class="g-p" id="g-block-text">Para seguir cotizando, elige un plan. Tus cotizaciones y tu catálogo siguen guardados en este dispositivo y vuelven a estar disponibles al instante cuando pagues.</p>
+      <div class="plan"><b>$149 MXN al mes</b><small>Pago con tarjeta. Se renueva cada mes.</small><a class="g-btn" id="g-pay-m" href="#" target="_blank" rel="noopener">Pagar $149 al mes</a></div>
+      <div class="plan"><b>$890 MXN al año</b><small>Pago con tarjeta u OXXO.</small><a class="g-btn" id="g-pay-a" href="#" target="_blank" rel="noopener">Pagar $890 al año</a></div>
+      <p class="g-p small" id="g-pay-note">Paga con el mismo correo con el que entraste (<b id="g-pay-email"></b>). Si pagas en OXXO, el acceso se activa cuando Hotmart confirme el pago; puede tardar.</p>
+      <button type="button" class="g-btn ghost" id="g-paid">Ya pagué, verificar</button>
+      <p class="g-msg" id="g-msg4" role="alert"></p>
+      <p class="g-links"><button type="button" class="g-link" id="g-back" hidden>Volver a la app</button><button type="button" class="g-link" id="g-logout">Cerrar sesión</button></p>
+    </div>
+
+    <div class="gv" id="g-net" hidden>
+      <h2>Necesitamos internet</h2>
+      <p class="g-p" id="g-net-text">Para confirmar tu acceso, conéctate a internet y vuelve a intentar. Sin conexión puedes trabajar hasta 7 días desde la última verificación.</p>
+      <button type="button" class="g-btn" id="g-retry">Reintentar</button>
+      <p class="g-links"><button type="button" class="g-link" id="g-logout2">Cerrar sesión</button></p>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -551,7 +692,7 @@
 (function(){
   "use strict";
   var $ = function(id){ return document.getElementById(id); };
-  var moneyFmt = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:0,maximumFractionDigits:2});
+  var moneyFmt = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2,maximumFractionDigits:2});
   function num(v){ var n = parseFloat(v); return isNaN(n)||n<0 ? 0 : n; }
   function r2(n){ return Math.round((n + 1e-9) * 100) / 100; }
   function money(n){ return moneyFmt.format(r2(n||0)); }
@@ -846,7 +987,8 @@
     var L = CFG.labels;
     var box = $("items"); box.textContent = "";
     if(!state.items.length){
-      box.innerHTML = '<div class="empty"><b>Sin servicios todavía</b>Toca “Agregar” en el catálogo o crea un concepto personalizado.</div>';
+      box.innerHTML = '<div class="empty"><b>Sin servicios todavía</b>Abre el catálogo y toca “Agregar”, o crea un concepto personalizado.<br><button type="button" class="btn-ghost nm-btn" id="open-cat">Abrir catálogo</button></div>';
+      $("open-cat").addEventListener("click", function(){ var d = document.querySelector('details[data-ui="catalogo"]'); d.open = true; d.scrollIntoView({behavior:"smooth", block:"start"}); });
       return;
     }
     state.items.forEach(function(it){
@@ -1063,7 +1205,7 @@
     if(which === "cliente") $("cli-nombre").focus();
   }
   function validate(){
-    if(!CFG.negocio.nombre){ $("cfg").open = true; $("cfg-nombre").focus(); toast("Escribe el nombre de tu negocio en Ajustes."); return false; }
+    if(!CFG.negocio.nombre){ $("cfg").open = true; $("sub-negocio").open = true; $("cfg-nombre").scrollIntoView({block:"center"}); $("cfg-nombre").focus(); toast("Escribe el nombre de tu negocio en Ajustes."); return false; }
     if(!state.items.length){ showErr("items"); toast("Agrega al menos un servicio del catálogo."); return false; }
     if(!cliente().nombre){ showErr("cliente"); toast("Falta el nombre del cliente."); return false; }
     $("err-cliente").classList.remove("show"); $("err-items").classList.remove("show");
@@ -1326,7 +1468,18 @@
     rd.readAsText(f);
   });
 
-  /* ---------- Inicio ---------- */
+  /* ---------- Secciones plegables (se recuerda cómo las dejaste) ---------- */
+  var K_UI = "cz_ui_v1";
+  (function(){
+    var ui = lsGet(K_UI); if(!ui || typeof ui !== "object") ui = {};
+    Array.prototype.forEach.call(document.querySelectorAll("details[data-ui]"), function(d){
+      var k = d.getAttribute("data-ui");
+      if(typeof ui[k] === "boolean") d.open = ui[k];
+      d.addEventListener("toggle", function(){ var cur = lsGet(K_UI); if(!cur || typeof cur !== "object") cur = {}; cur[k] = d.open; lsSet(K_UI, cur); });
+    });
+  })();
+
+  /* ---------- Inicio de la app (solo después de pasar la compuerta de acceso) ---------- */
   function start(){
     $("welcome").hidden = true; $("app").hidden = false;
     state = freshState();
@@ -1337,17 +1490,290 @@
   }
   function chooseTemplate(key){
     CFG = newConfig(key); saveConfigNow(); start();
-    $("cfg").open = true; toast("Listo. Completa los datos de tu negocio en Ajustes.");
+    toast("Listo. Antes de tu primer PDF, escribe el nombre de tu negocio en Ajustes.");
   }
   $("w-hvac").addEventListener("click", function(){ chooseTemplate("hvac"); });
   $("w-blank").addEventListener("click", function(){ chooseTemplate("blank"); });
+  var booted = false;
+  function boot(){
+    if(booted) return; booted = true;
+    CFG = cleanConfig(lsGet(K_CFG));
+    if(CFG){ start(); } else { $("welcome").hidden = false; }
+  }
 
-  CFG = cleanConfig(lsGet(K_CFG));
-  if(CFG){ start(); } else { $("welcome").hidden = false; }
+  /* ================= Acceso: prueba de 14 días, dispositivos y pago ================= */
+  var K_SES = "cz_sesion_v1", K_DEV = "cz_dispositivo_v1";
+  var GRACE_MS = 7 * 24 * 3600 * 1000, CLOCK_TOL = 10 * 60 * 1000;
+  var ses = null, entered = false, plans = null, mgr = null, pendingEmail = "", acctTimer = null;
+  var standalone = (window.navigator.standalone === true) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+  function uuid4(){
+    if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16); (window.crypto || {getRandomValues:function(a){ for(var i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256); }}).getRandomValues(b);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var s = Array.prototype.map.call(b, function(x){ return (x + 256).toString(16).slice(1); }).join("");
+    return s.slice(0,8)+"-"+s.slice(8,12)+"-"+s.slice(12,16)+"-"+s.slice(16,20)+"-"+s.slice(20);
+  }
+  function deviceId(){
+    var d = lsGet(K_DEV);
+    if(typeof d === "string" && /^[0-9a-f-]{36}$/i.test(d)) return d;
+    d = uuid4(); lsSet(K_DEV, d); return d;
+  }
+  function deviceLabel(){
+    var ua = navigator.userAgent, p;
+    if(/iPhone/.test(ua)) p = "iPhone"; else if(/iPad/.test(ua) || isIOS) p = "iPad"; else if(/Android/.test(ua)) p = "Android";
+    else if(/Windows/.test(ua)) p = "Windows"; else if(/Mac/.test(ua)) p = "Mac"; else if(/Linux/.test(ua)) p = "Linux"; else p = "Dispositivo";
+    return p + (standalone ? " (app instalada)" : " (navegador)");
+  }
+  function loadSes(){ var s = lsGet(K_SES); return (s && typeof s === "object" && s.token && s.email && s.device) ? s : null; }
+  function saveSes(){ if(ses) lsSet(K_SES, ses); }
+  function touchClock(){   // solo sube "la hora más reciente vista"; lee de nuevo el almacenamiento para no pisar datos de otra pestaña
+    var n = Date.now(), cur = loadSes();
+    if(cur && n > (cur.maxSeen || 0)){ cur.maxSeen = n; lsSet(K_SES, cur); if(ses) ses.maxSeen = n; }
+  }
+  setInterval(touchClock, 60000);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") touchClock(); });
+
+  /* ¿Se puede seguir sin conexión? Gracia de 7 días desde la última verificación del servidor, sin pasar del fin de la prueba/periodo pagado.
+     Se compensa la hora del teléfono con la diferencia medida contra el servidor, y se rechaza un reloj atrasado a propósito. */
+  function localCheck(s){
+    var n = Date.now();
+    if(!s || !s.verifiedAt || !s.validUntil) return "datos";
+    if(s.maxSeen && n < s.maxSeen - CLOCK_TOL) return "reloj";
+    var eff = n + (s.skew || 0);
+    if(s.state === "bloqueado") return "bloqueado";
+    if(eff - s.verifiedAt > GRACE_MS) return "gracia";
+    if(eff >= s.validUntil) return "vencido";
+    return null;
+  }
+  function applyServer(j){
+    var sn = Date.parse(j.server_now), vu = Date.parse(j.valid_until), n = Date.now();
+    ses.state = j.state; ses.daysLeft = j.days_left; ses.validUntil = isNaN(vu) ? 0 : vu;
+    ses.verifiedAt = isNaN(sn) ? n : sn; ses.skew = ses.verifiedAt - n; ses.maxSeen = Math.max(ses.maxSeen || 0, n);
+    if(j.token) ses.token = j.token;
+    saveSes();
+  }
+  function api(path, o){
+    o = o || {};
+    var h = {"Content-Type":"application/json"}; if(o.token) h.Authorization = "Bearer " + o.token;
+    var ctl = ("AbortController" in window) ? new AbortController() : null, t = ctl ? setTimeout(function(){ ctl.abort(); }, 12000) : null;
+    return fetch(path, {method:o.method || "POST", headers:h, body:o.body ? JSON.stringify(o.body) : undefined, cache:"no-store", signal:ctl ? ctl.signal : undefined})
+      .then(function(r){ if(t) clearTimeout(t); return r.json().catch(function(){ return {}; }).then(function(j){ return {s:r.status, j:j}; }); })
+      .catch(function(){ if(t) clearTimeout(t); return {s:0, j:{}}; });
+  }
+  function view(id, msgText){
+    ["g-load","g-login","g-code","g-dev","g-block","g-net"].forEach(function(x){ $(x).hidden = (x !== id); });
+    $("gate").hidden = false;
+    if(msgText){ var m = id === "g-login" ? $("g-msg1") : id === "g-code" ? $("g-msg2") : id === "g-block" ? $("g-msg4") : null; if(m){ m.className = "g-msg"; m.textContent = msgText; } }
+  }
+  function say(id, text, good){ var m = $(id); m.textContent = text || ""; m.className = "g-msg" + (good ? " ok" : ""); }
+  function fmtShort(ms){ return new Date(ms).toLocaleDateString("es-MX",{day:"numeric",month:"short"}); }
+
+  function paintBar(){
+    var bar = $("trial-bar");
+    if(!ses || !entered || ses.state !== "prueba"){ bar.hidden = true; return; }
+    var d = ses.daysLeft || 0;
+    $("trial-txt").textContent = "Prueba gratis: " + (d === 1 ? "te queda 1 día" : "te quedan " + d + " días") + " (hasta el " + fmtShort(ses.validUntil) + ").";
+    bar.className = "trial-bar" + (d <= 3 ? " warn" : ""); bar.hidden = false;
+  }
+  function enterApp(){
+    $("gate").hidden = true;
+    if(!entered){ entered = true; boot(); }
+    paintBar(); paintAccountState();
+  }
+  function goLogin(msg){
+    ses = null; try { localStorage.removeItem(K_SES); } catch(e){}
+    entered = false; $("trial-bar").hidden = true;
+    $("g-ios").hidden = !(isIOS && !standalone);
+    view("g-login", msg || ""); $("g-email").focus();
+  }
+  function needPay(voluntary){
+    view("g-block");
+    $("g-block-title").textContent = voluntary ? "Elige tu plan" : "Tu prueba gratis terminó";
+    $("g-block-text").textContent = voluntary ? "Puedes suscribirte cuando quieras. Se suma a tu cuenta con este mismo correo." : "Para seguir cotizando, elige un plan. Tus cotizaciones y tu catálogo siguen guardados en este dispositivo y vuelven a estar disponibles al instante cuando pagues.";
+    $("g-pay-email").textContent = ses ? ses.email : "";
+    $("g-back").hidden = !voluntary; say("g-msg4", "");
+    var load = plans ? Promise.resolve(plans) : api("/api/plans", {method:"GET"}).then(function(r){ if(r.s === 200){ plans = r.j; } return plans; });
+    load.then(function(p){
+      function wire(el, url){
+        if(!url){ el.removeAttribute("href"); el.setAttribute("aria-disabled","true"); el.textContent = "Pago aún no disponible"; el.style.opacity = ".5"; return; }
+        try { var u = new URL(url); if(ses) u.searchParams.set("email", ses.email); el.href = u.toString(); } catch(e){ el.href = url; }
+        el.style.opacity = ""; el.removeAttribute("aria-disabled");
+      }
+      if(!p){ say("g-msg4", "No pudimos cargar los enlaces de pago. Revisa tu conexión y vuelve a intentar."); return; }
+      $("g-pay-m").textContent = "Pagar $149 al mes"; $("g-pay-a").textContent = "Pagar $890 al año";
+      wire($("g-pay-m"), p.monthly); wire($("g-pay-a"), p.annual);
+    });
+  }
+  function netView(reason){
+    var t = {
+      reloj:"La hora de tu teléfono no coincide con la última vez. Conéctate a internet para confirmar tu acceso.",
+      gracia:"Pasaron más de 7 días sin conexión. Conéctate a internet para confirmar tu acceso y seguir.",
+      vencido:"Hay que confirmar tu acceso con internet (tu prueba o tu periodo pagado puede haber terminado).",
+      datos:"Conéctate a internet para confirmar tu acceso."
+    };
+    $("g-net-text").textContent = t[reason] || t.datos; view("g-net");
+  }
+
+  /* Comprobar con el servidor */
+  var checking = false;
+  function checkOnline(silent){
+    if(!ses || checking) return Promise.resolve();
+    checking = true;
+    return api("/api/access", {token:ses.token}).then(function(r){
+      checking = false;
+      if(r.s === 200 && r.j.state){
+        applyServer(r.j);
+        if(r.j.state === "bloqueado"){ entered ? (paintBar(), needPay(false)) : needPay(false); return; }
+        enterApp(); return;
+      }
+      if(r.s === 401){ goLogin(r.j.error === "revocado" ? "Este dispositivo se quitó de tu cuenta. Entra de nuevo con tu correo." : "Tu sesión venció. Entra de nuevo con tu correo."); return; }
+      var why = localCheck(ses);                // sin señal o servidor con problemas: aplica la gracia
+      if(!why) { if(!entered) enterApp(); } else if(why === "bloqueado") needPay(false); else netView(why);
+    });
+  }
+  function startGate(){
+    ses = loadSes();
+    if(!ses){ goLogin(); return; }
+    var why = localCheck(ses);
+    if(navigator.onLine === false){
+      if(!why) enterApp(); else if(why === "bloqueado") needPay(false); else netView(why);
+      return;
+    }
+    if(!why){ enterApp(); checkOnline(true); } else { view("g-load"); checkOnline(false); }
+  }
+  window.addEventListener("online", function(){ if(ses) checkOnline(true); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && ses && entered && navigator.onLine !== false) checkOnline(true); });
+
+  /* Entrar: correo -> código -> dispositivos */
+  function sendCode(){
+    var mid = $("g-code").hidden ? "g-msg1" : "g-msg2";
+    var email = $("g-email").value.trim().toLowerCase();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ say(mid, "Escribe un correo válido."); return; }
+    $("g-send").disabled = true; say(mid, "Enviando…", true);
+    api("/api/code", {body:{email:email}}).then(function(r){
+      $("g-send").disabled = false;
+      if(r.s === 200){ pendingEmail = email; $("g-sent-to").textContent = email; say("g-msg1", ""); say("g-msg2", "Código enviado de nuevo.", true); $("g-code-in").value = ""; view("g-code"); $("g-code-in").focus(); return; }
+      var m = {
+        400:"Revisa tu correo: parece que no está bien escrito.",
+        429:r.j.error === "wait" ? "Espera 1 minuto antes de pedir otro código. El que ya te llegó sigue sirviendo si es el último." : r.j.error === "hourly" ? "Ya pediste 3 códigos en la última hora. Usa el último que te llegó (revisa Spam) o intenta más tarde." : "Demasiados intentos desde esta conexión. Espera unos minutos.",
+        502:"No pudimos enviar el correo. Intenta de nuevo en unos minutos.",
+        0:"Sin conexión. Revisa tu internet e intenta de nuevo."
+      };
+      say(mid, m[r.s] || "Algo falló de nuestro lado. Intenta en unos minutos.");
+    });
+  }
+  function onVerified(j){
+    ses = {email:j.email || pendingEmail, device:deviceId(), token:j.token, maxSeen:Date.now()};
+    applyServer(j);
+    if(j.state === "bloqueado"){ needPay(false); } else enterApp();
+  }
+  function verify(){
+    var code = $("g-code-in").value.replace(/\D/g,"");
+    if(code.length !== 6){ say("g-msg2", "Escribe los 6 dígitos del código."); return; }
+    $("g-verify").disabled = true; say("g-msg2", "Verificando…", true);
+    api("/api/verify", {body:{email:pendingEmail, code:code, device:deviceId(), label:deviceLabel()}}).then(function(r){
+      $("g-verify").disabled = false;
+      if(r.s === 200){ onVerified(r.j); return; }
+      if(r.s === 409 && r.j.error === "limit"){ mgr = {token:r.j.manage, devices:r.j.devices || []}; showDevices(); return; }
+      var m = {
+        401:r.j.error === "bad" ? "Ese código no es. Revísalo e intenta de nuevo." : r.j.error === "locked" ? "Demasiados intentos con ese código. Pide uno nuevo." : "Ese código ya venció o ya se usó. Pide uno nuevo.",
+        429:r.j.error === "rate" ? "Ya registraste 3 dispositivos en las últimas 24 horas. Intenta de nuevo mañana." : "Demasiados intentos. Espera unos minutos.",
+        409:"Este dispositivo ya pertenece a otra cuenta. Borra los datos del sitio e intenta de nuevo.",
+        0:"Sin conexión. Revisa tu internet e intenta de nuevo."
+      };
+      say("g-msg2", m[r.s] || "Algo falló de nuestro lado. Intenta en unos minutos.");
+    });
+  }
+  function devRow(d, onRemove, isCur){
+    var row = document.createElement("div"); row.className = "dev";
+    var nm = document.createElement("div"); nm.className = "nm";
+    nm.textContent = (d.label || "Dispositivo") + (isCur ? " (este)" : "");
+    var sm = document.createElement("small"); sm.textContent = "Última vez: " + (d.last_seen ? new Date(d.last_seen).toLocaleDateString("es-MX",{day:"numeric",month:"short"}) : "—");
+    nm.appendChild(sm); row.appendChild(nm);
+    if(onRemove){ var b = document.createElement("button"); b.type = "button"; b.className = "danger-btn"; b.textContent = isCur ? "Salir" : "Quitar"; b.addEventListener("click", function(){ onRemove(d); }); row.appendChild(b); }
+    return row;
+  }
+  function showDevices(){
+    var box = $("g-devlist"); box.textContent = "";
+    mgr.devices.forEach(function(d){
+      box.appendChild(devRow(d, function(x){
+        say("g-msg3", "Quitando…", true);
+        api("/api/devices", {token:mgr.token, body:{revoke:x.id}}).then(function(r){
+          if(r.s === 200){ mgr.devices = r.j.devices || []; say("g-msg3", ""); showDevices(); }
+          else say("g-msg3", r.s === 401 ? "Pasó mucho tiempo. Pide un código nuevo." : "No se pudo quitar. Intenta de nuevo.");
+        });
+      }));
+    });
+    $("g-usehere").disabled = mgr.devices.length >= 2;
+    view("g-dev");
+  }
+  $("g-usehere").addEventListener("click", function(){
+    $("g-usehere").disabled = true; say("g-msg3", "Registrando…", true);
+    api("/api/verify", {body:{manage:mgr.token, device:deviceId(), label:deviceLabel()}}).then(function(r){
+      if(r.s === 200){ pendingEmail = r.j.email || pendingEmail; onVerified(r.j); return; }
+      $("g-usehere").disabled = false;
+      say("g-msg3", r.s === 429 ? "Ya registraste 3 dispositivos en las últimas 24 horas. Intenta de nuevo mañana." : r.s === 401 ? "Pasó mucho tiempo. Pide un código nuevo." : "No se pudo registrar. Intenta de nuevo.");
+    });
+  });
+  $("g-dev-cancel").addEventListener("click", function(){ goLogin(); });
+  $("g-send").addEventListener("click", sendCode);
+  $("g-email").addEventListener("keydown", function(e){ if(e.key === "Enter") sendCode(); });
+  $("g-verify").addEventListener("click", verify);
+  $("g-code-in").addEventListener("keydown", function(e){ if(e.key === "Enter") verify(); });
+  $("g-resend").addEventListener("click", function(){ $("g-email").value = pendingEmail; sendCode(); });
+  $("g-change").addEventListener("click", function(){ goLogin(); });
+  $("g-retry").addEventListener("click", function(){ view("g-load"); if(ses) checkOnline(false); else goLogin(); });
+  $("g-paid").addEventListener("click", function(){
+    say("g-msg4", "Verificando…", true);
+    checking = false;
+    api("/api/access", {token:ses.token}).then(function(r){
+      if(r.s === 200 && r.j.state){ applyServer(r.j); if(r.j.state !== "bloqueado"){ enterApp(); toast("¡Listo! Tu acceso está activo."); } else say("g-msg4", "Todavía no vemos tu pago. Si pagaste con tarjeta, espera un minuto y vuelve a tocar. Si fue en OXXO, puede tardar en confirmarse."); }
+      else if(r.s === 401){ goLogin("Tu sesión venció. Entra de nuevo con tu correo."); }
+      else say("g-msg4", "No pudimos verificar ahora. Revisa tu conexión e intenta de nuevo.");
+    });
+  });
+  $("g-back").addEventListener("click", function(){ $("gate").hidden = true; });
+  function logout(){
+    if(!ses) { goLogin(); return; }
+    var s = ses;
+    api("/api/devices", {token:s.token, body:{revoke:s.device}}).then(function(){ /* aunque falle, se cierra la sesión local */ });
+    goLogin("Cerraste sesión. Tus cotizaciones y tu catálogo siguen guardados en este dispositivo.");
+  }
+  $("g-logout").addEventListener("click", logout); $("g-logout2").addEventListener("click", logout);
+  $("trial-pay").addEventListener("click", function(){ needPay(true); });
+
+  /* Mi cuenta (en Ajustes) */
+  function paintAccountState(){
+    if(!ses) return;
+    $("acct-email").textContent = ses.email;
+    var t = ses.state === "pagado" ? "Suscripción activa hasta el " + fmtShort(ses.validUntil) + "." : ses.state === "prueba" ? "Prueba gratis: " + ses.daysLeft + (ses.daysLeft === 1 ? " día" : " días") + " (hasta el " + fmtShort(ses.validUntil) + ")." : "Sin plan activo.";
+    $("acct-state").textContent = t;
+  }
+  function loadDevices(){
+    var box = $("acct-devs"); box.textContent = "";
+    if(!ses) return;
+    if(navigator.onLine === false){ box.textContent = "Sin conexión: la lista de dispositivos se ve con internet."; return; }
+    api("/api/devices", {method:"GET", token:ses.token}).then(function(r){
+      box.textContent = "";
+      if(r.s !== 200){ box.textContent = "No se pudo cargar la lista."; return; }
+      (r.j.devices || []).forEach(function(d){
+        var cur = d.id === ses.device;
+        box.appendChild(devRow(d, cur ? null : function(x){
+          if(!confirm("¿Quitar «" + (x.label || "este dispositivo") + "» de tu cuenta? Ese dispositivo dejará de entrar.")) return;
+          api("/api/devices", {token:ses.token, body:{revoke:x.id}}).then(function(){ loadDevices(); });
+        }, cur));
+      });
+    });
+  }
+  $("sub-cuenta").addEventListener("toggle", function(){ if($("sub-cuenta").open){ paintAccountState(); loadDevices(); } });
+  $("acct-logout").addEventListener("click", function(){ if(confirm("¿Cerrar sesión en este dispositivo? Libera un lugar de tus 2 dispositivos. Tus cotizaciones y tu catálogo no se borran.")) logout(); });
+  $("acct-pay").addEventListener("click", function(){ needPay(true); });
 
   if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); });
   }
+  startGate();
 })();
 
 </script>
