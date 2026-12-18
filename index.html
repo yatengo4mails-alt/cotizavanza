@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>CotizAvanza — Cotizaciones en PDF</title>
+<meta name="theme-color" content="#0d2a47" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icon-192.png" />
+<link rel="apple-touch-icon" href="/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<style>
+  :root{
+    --bg:#edf2f5; --surface:#ffffff; --surface-2:#f4f8fa; --ink:#132433; --ink-2:#3c4f61;
+    --muted:#66798a; --line:#d7e1e8; --line-strong:#b9cbd7;
+    --navy:#0d2a47; --navy-2:#123a5f; --accent:#0a7d8f; --accent-dark:#076273; --accent-soft:#e2f2f4;
+    --amber:#d98a16; --amber-soft:#fdf0da;
+    --good:#177a4b; --good-soft:#e0f2e7;
+    --blue:#1c5fa8; --blue-soft:#e1ecf8;
+    --danger:#b3352b; --danger-soft:#fbe7e4;
+    --shadow:0 1px 2px rgba(13,42,71,.06),0 8px 24px -12px rgba(13,42,71,.18);
+    --radius:14px;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b141d; --surface:#14222f; --surface-2:#182936; --ink:#e9f1f6; --ink-2:#c3d2dd;
+      --muted:#93a7b6; --line:#27394a; --line-strong:#38536b;
+      --navy:#0a1f36; --navy-2:#10304f; --accent:#2ba3b8; --accent-dark:#2ba3b8; --accent-soft:#12333d;
+      --amber:#e5a83e; --amber-soft:#3a2d12;
+      --good:#4cc07f; --good-soft:#143325;
+      --blue:#6aa6e0; --blue-soft:#16293f;
+      --danger:#e07a6e; --danger-soft:#3d1d19;
+      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 26px -12px rgba(0,0,0,.55);
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input:not([type="checkbox"]),textarea{min-height:44px}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px 48px}
+  input,textarea,select,button{scroll-margin-top:96px}
+
+  /* ---------- Header ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:var(--navy);color:#fff;box-shadow:0 2px 14px rgba(6,24,42,.35)}
+  .topbar-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  .brandmark{width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:linear-gradient(145deg,#17708a,#0a7d8f);display:grid;place-items:center;color:#dff6fa}
+  .brandmark svg{width:26px;height:26px}
+  .brand{line-height:1.1;min-width:0}
+  .brand b{font-weight:900;font-size:20px;letter-spacing:.2px;display:block}
+  .brand span{font-size:12px;color:#a9c6da;font-weight:600}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .folio-chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+  
+  /* ---------- Business strip ---------- */
+  .biz{margin:18px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .biz h1{font-size:19px;margin:0 0 2px;font-weight:800}
+  .biz p{margin:0;color:var(--muted);font-size:14px}
+  .biz .biz-meta{margin-left:auto;text-align:right;font-size:13.5px;color:var(--ink-2)}
+  .biz .biz-meta b{color:var(--ink)}
+  .demo-note{margin:10px 2px 0;font-size:13px;color:var(--muted)}
+  .demo-note b{color:var(--ink-2)}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:1fr;gap:18px;margin-top:18px}
+  @media (min-width:960px){
+    .layout{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+    .side{position:sticky;top:78px}
+  }
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px}
+  .card h2{font-size:17px;margin:0 0 4px;font-weight:800;display:flex;align-items:center;gap:9px}
+  .card h2 .step{width:26px;height:26px;flex:0 0 26px;border-radius:8px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13.5px;font-weight:800}
+  @media (prefers-color-scheme: dark){.card h2 .step{background:var(--accent-dark);color:#06222a}}
+  .card .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+
+  /* ---------- Forms ---------- */
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:560px){.grid2{grid-template-columns:1fr 1fr}.grid2 .full{grid-column:1/-1}}
+  label.f{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+  .field input,.field textarea,.field select{width:100%;border:1.5px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);padding:10px 12px;font-size:15.5px}
+  .field textarea{min-height:64px;resize:vertical}
+  .field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .err{font-size:13px;color:var(--danger);font-weight:700;margin-top:8px;display:none}
+  .err.show{display:block}
+
+  /* ---------- Catalog ---------- */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;min-height:40px}
+  .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#052730}}
+  .catalog{display:grid;grid-template-columns:1fr;gap:10px}
+  @media (min-width:560px){.catalog{grid-template-columns:1fr 1fr}}
+  .svc{border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;background:var(--surface-2);display:flex;flex-direction:column;gap:7px}
+  .svc h3{margin:0;font-size:15px;font-weight:800;line-height:1.3}
+  .svc .desc{margin:0;font-size:12.8px;color:var(--muted);line-height:1.4}
+  .svc .prices{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+  .svc .prices b{color:var(--ink)}
+  .svc .total-row{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
+  .svc .total-row .t{font-size:16.5px;font-weight:800}
+  .svc .total-row .t small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .add-btn{margin-left:auto;background:var(--accent);border:none;color:#fff;font-weight:800;border-radius:10px;padding:10px 16px;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+  .add-btn:active{transform:scale(.97)}
+  .add-btn.added{background:var(--good)}
+  .cat-tag{font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent-dark)}
+  @media (prefers-color-scheme: dark){.cat-tag{color:var(--accent)}}
+  .biz-edit{background:var(--accent-soft);border:1.5px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .biz-edit h3{margin:0 0 4px;font-size:14.5px;font-weight:800}
+  .biz-edit p{margin:0 0 12px;font-size:13px;color:var(--ink-2)}
+  .personal-badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;background:var(--amber-soft);color:var(--ink);border:1px solid var(--line);margin-bottom:12px}
+  .personal-badge.saved{background:var(--good-soft);color:var(--good)}
+  .svc .edit-prices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .svc .edit-prices label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .svc .edit-prices .money{display:flex;align-items:center;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);overflow:hidden}
+  .svc .edit-prices .money span{padding:0 4px 0 9px;color:var(--muted);font-size:13px;font-weight:700}
+  .svc .edit-prices .money input{border:none;width:100%;min-height:40px;padding:6px 8px 6px 0;font-size:14.5px;font-weight:700;background:transparent;color:var(--ink)}
+  .svc .edit-prices .money input:focus{outline:none}
+  .svc .edit-prices .money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .save-bar{margin-top:14px;border-top:1px solid var(--line);padding-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn-save{background:var(--navy);color:#fff;border:none;border-radius:11px;padding:13px 18px;font-weight:800;font-size:15px}
+  @media (prefers-color-scheme: dark){.btn-save{background:var(--accent);color:#052730}}
+  .btn-save:active{transform:scale(.98)}
+  .save-status{font-size:13px;color:var(--muted);flex:1;min-width:180px}
+  .save-status b{color:var(--ink-2)}
+
+  /* ---------- Items ---------- */
+  .empty{border:1.5px dashed var(--line-strong);border-radius:12px;padding:22px 16px;text-align:center;color:var(--muted);font-size:14.5px}
+  .empty b{color:var(--ink-2);display:block;font-size:15.5px;margin-bottom:3px}
+  .item{border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;background:var(--surface)}
+  .item-head{display:flex;gap:10px;align-items:flex-start}
+  .item-head h3{margin:0;font-size:15px;font-weight:800;line-height:1.3;flex:1}
+  .icon-btn{width:40px;height:40px;flex:0 0 40px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--danger);display:grid;place-items:center;padding:0}
+  .icon-btn svg{width:18px;height:18px}
+  .item-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:11px}
+  .item-grid .mini label{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .item-grid .mini .money{display:flex;align-items:center;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);overflow:hidden}
+  .item-grid .mini .money span{padding:0 4px 0 9px;color:var(--muted);font-size:13px;font-weight:700}
+  .item-grid .mini input{border:none;width:100%;min-height:40px;padding:6px 8px 6px 0;font-size:14.5px;font-weight:600;background:transparent;color:var(--ink)}
+  .item-grid .mini input:focus{outline:none}
+  .item-grid .mini .money:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .qty-ctrl{display:flex;align-items:stretch;border:1.5px solid var(--line-strong);border-radius:9px;overflow:hidden}
+  .qty-ctrl button{width:38px;min-height:40px;border:none;background:var(--surface-2);color:var(--ink);font-size:18px;font-weight:800;padding:0}
+  .qty-ctrl input{border:none;width:100%;text-align:center;min-height:40px;font-size:14.5px;font-weight:700;background:var(--surface);color:var(--ink);padding:4px 0}
+  .item-foot{display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  .item-foot b{font-size:16.5px;color:var(--ink)}
+  @media (max-width:430px){.item-grid{grid-template-columns:1fr 1fr}.item-grid .mini.qty{grid-column:1/-1;max-width:170px}}
+
+  .custom-box{border:1.5px dashed var(--line-strong);border-radius:12px;padding:14px;margin-top:14px}
+  .custom-box h3{margin:0 0 10px;font-size:14.5px;font-weight:800}
+  .btn-ghost{background:var(--surface);border:1.5px solid var(--navy);color:var(--navy);font-weight:800;border-radius:10px;padding:10px 16px;font-size:14.5px}
+  @media (prefers-color-scheme: dark){.btn-ghost{border-color:var(--accent);color:var(--accent)}}
+  .btn-ghost:active{transform:scale(.98)}
+
+  /* ---------- Totals ---------- */
+  .rowline{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px;color:var(--ink-2)}
+  .rowline b{color:var(--ink);font-weight:700;white-space:nowrap}
+  .rowline.total{border-top:2px solid var(--navy);margin-top:8px;padding-top:12px;font-size:17px}
+  .rowline.total b{font-size:21px}
+  @media (prefers-color-scheme: dark){.rowline.total{border-top-color:var(--accent)}}
+  .rowline.saldo b{color:var(--amber)}
+  .opt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .opt-row .lbl{font-weight:800;font-size:14.5px}
+  .opt-row .grow{flex:1;min-width:110px}
+  .switch{width:56px;height:34px;flex:0 0 56px;border-radius:999px;border:1.5px solid var(--line-strong);background:var(--surface-2);position:relative;padding:0}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--muted);transition:left .18s ease,background .18s ease}
+  .switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+  .switch[aria-checked="true"]::after{left:25px;background:#fff}
+  .mini-input{display:flex;align-items:center;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);overflow:hidden}
+  .mini-input span{padding:0 4px 0 10px;color:var(--muted);font-weight:700;font-size:13.5px}
+  .mini-input input{border:none;width:100%;min-height:42px;padding:6px 10px 6px 2px;font-size:15px;font-weight:700;background:transparent;color:var(--ink)}
+  .mini-input input:focus{outline:none}
+  .mini-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .seg{display:inline-flex;border:1.5px solid var(--line-strong);border-radius:9px;overflow:hidden}
+  .seg button{border:none;background:var(--surface);color:var(--ink-2);font-weight:800;padding:8px 13px;min-height:42px;font-size:14px}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+  @media (prefers-color-scheme: dark){.seg button[aria-pressed="true"]{background:var(--accent);color:#052730}}
+  .pct-chips{display:flex;gap:7px;flex-wrap:wrap}
+  .pct-chips button{border:1.5px solid var(--line-strong);background:var(--surface);color:var(--ink-2);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13.5px;min-height:38px}
+  .pct-chips button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark)}
+  @media (prefers-color-scheme: dark){.pct-chips button[aria-pressed="true"]{color:var(--accent)}}
+  select.sel{border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 10px;font-weight:700;font-size:14.5px;min-height:42px}
+
+  /* ---------- Status ---------- */
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .status-btn{border:1.5px solid var(--line-strong);background:var(--surface);border-radius:11px;padding:11px 10px;font-weight:800;font-size:14px;color:var(--ink-2);display:flex;align-items:center;gap:8px;justify-content:center}
+  .status-btn .dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+  .status-btn[aria-pressed="true"]{border-width:2px}
+  .st-borrador .dot{background:#8a99a6}.st-enviada .dot{background:var(--blue)}.st-aprobada .dot{background:var(--good)}.st-anticipo .dot{background:var(--amber)}
+  .status-btn.st-borrador[aria-pressed="true"]{border-color:#8a99a6;background:var(--surface-2);color:var(--ink)}
+  .status-btn.st-enviada[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--ink)}
+  .status-btn.st-aprobada[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft);color:var(--ink)}
+  .status-btn.st-anticipo[aria-pressed="true"]{border-color:var(--amber);background:var(--amber-soft);color:var(--ink)}
+  .badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800}
+  .badge .dot{width:9px;height:9px;border-radius:50%}
+  .badge.b-borrador{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line-strong)}.badge.b-borrador .dot{background:#8a99a6}
+  .badge.b-enviada{background:var(--blue-soft);color:var(--blue)}.badge.b-enviada .dot{background:var(--blue)}
+  .badge.b-aprobada{background:var(--good-soft);color:var(--good)}.badge.b-aprobada .dot{background:var(--good)}
+  .badge.b-anticipo{background:var(--amber-soft);color:var(--amber)}.badge.b-anticipo .dot{background:var(--amber)}
+  @media (prefers-color-scheme: dark){.badge.b-enviada{color:#9cc3ee}.badge.b-aprobada{color:#7fd6a4}.badge.b-anticipo{color:#f0bc62}}
+
+  /* ---------- Preview (documento) ---------- */
+  .doc{background:#fff;color:#1c2b38;border:1px solid var(--line-strong);border-radius:10px;padding:20px 18px;font-size:13px;box-shadow:var(--shadow)}
+  .doc-head{background:#0d2a47;color:#fff;border-radius:8px;padding:13px 15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .doc-head b{font-size:16.5px;display:block;line-height:1.2}
+  .doc-head span{font-size:11.5px;color:#a9c6da}
+  .doc-head .folio{text-align:right}
+  .doc-head .folio b{font-size:15px}
+  .doc-sec{margin-top:13px}
+  .doc-sec h4{margin:0 0 5px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#0a7d8f}
+  .doc table{width:100%;border-collapse:collapse;font-size:12.3px}
+  .doc th{background:#eef3f6;color:#33475a;text-align:left;padding:6px 7px;border-bottom:2px solid #0d2a47;font-size:11px;letter-spacing:.3px}
+  .doc td{padding:6px 7px;border-bottom:1px solid #e2e9ee;vertical-align:top}
+  .doc td.num,.doc th.num{text-align:right;white-space:nowrap}
+  .doc td.ctr,.doc th.ctr{text-align:center}
+  .doc-totals{margin-left:auto;width:min(250px,100%);margin-top:10px}
+  .doc-totals .rowline{font-size:12.8px;padding:3.5px 0;color:#3c4f61}
+  .doc-totals .rowline b{color:#132433}
+  .doc-totals .rowline.total{border-top:2px solid #0d2a47}
+  .doc-totals .rowline.total b{font-size:16.5px}
+  .doc-cond{font-size:11.3px;color:#52687a;line-height:1.55;margin:0;padding-left:16px}
+  .doc .vig{background:#fdf0da;border:1px solid #ecc987;color:#6b4a08;border-radius:8px;padding:8px 11px;font-size:12.3px;font-weight:700;margin-top:12px}
+  .doc-empty{color:#7b8fa0;font-style:italic;padding:8px 0}
+
+  /* ---------- Actions ---------- */
+  .actions{display:grid;gap:10px}
+  .btn-pdf{background:var(--navy);color:#fff;border:none;border-radius:12px;padding:15px 16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%}
+  .btn-pdf:active{transform:scale(.99)}
+  .btn-share{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:15px 16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%}
+  .btn-share:active{transform:scale(.99)}
+  .btn-wa{background:#1faa55;color:#fff;border:none;border-radius:12px;padding:15px 16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;text-decoration:none;min-height:52px}
+  .btn-wa:active{transform:scale(.99)}
+  .btn-new{background:var(--surface);border:1.5px solid var(--line-strong);color:var(--ink-2);border-radius:12px;padding:12px 16px;font-weight:800;font-size:14.5px;width:100%}
+  .actions svg{width:21px;height:21px;flex:0 0 21px}
+  .act-note{font-size:12.5px;color:var(--muted);text-align:center;margin:2px 0 0}
+
+  /* ---------- History ---------- */
+  .hist{display:flex;flex-direction:column;gap:9px}
+  .hist-item{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface)}
+  .hist-item .h-main{flex:1;min-width:150px}
+  .hist-item .h-main b{display:block;font-size:14.5px}
+  .hist-item .h-main span{font-size:12.5px;color:var(--muted)}
+  .hist-item .h-total{font-weight:800;font-size:15px;white-space:nowrap}
+
+  /* ---------- Toast ---------- */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14.5px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;z-index:80;max-width:min(92vw,440px);text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+  [hidden]{display:none!important}
+  .welcome{margin-top:18px}
+  .welcome .opts{display:grid;gap:10px;margin-top:12px}
+  .welcome .opts button{text-align:left;border:1.5px solid var(--line-strong);background:var(--surface-2);color:var(--ink);border-radius:12px;padding:14px 16px;font-weight:800;font-size:15.5px}
+  .welcome .opts button small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:2px}
+  details.cfg{margin-top:14px}
+  details.cfg>summary{cursor:pointer;font-weight:800;font-size:15.5px;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+  details.cfg>summary::-webkit-details-marker{display:none}
+  details.cfg[open]>summary{margin-bottom:10px}
+  .cfg-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .cfg-sec h3{margin:0 0 8px;font-size:14.5px;font-weight:800}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .svc-actions{display:flex;gap:8px;align-items:center}
+  .edit-btn{background:var(--surface);border:1.5px solid var(--line-strong);color:var(--ink-2);font-weight:800;border-radius:10px;padding:8px 12px;font-size:13.5px}
+  .svc.editing{border-color:var(--accent);background:var(--accent-soft)}
+  .svc .fld{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin:2px 0 3px}
+  .svc .fld+input,.svc .fld+textarea{width:100%;border:1.5px solid var(--line-strong);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 10px;font-size:14.5px}
+  .svc .fld+textarea{min-height:60px;resize:vertical}
+  .danger-btn{background:var(--surface);border:1.5px solid var(--danger);color:var(--danger);font-weight:800;border-radius:10px;padding:8px 12px;font-size:13.5px}
+  .note-fiscal{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .items-hint{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+  .warn{background:var(--amber-soft);border:1px solid var(--amber);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink);margin-top:8px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brandmark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+    </div>
+    <div class="brand">
+      <b>CotizAvanza</b>
+      <span>Cotizaciones en PDF para tu oficio</span>
+    </div>
+    <div class="topbar-right">
+      <span class="folio-chip" id="folio-chip" hidden>Folio <span id="folioTop"></span></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Primera vez -->
+  <section class="card welcome" id="welcome" hidden aria-labelledby="h-welcome">
+    <h2 id="h-welcome">Bienvenido a CotizAvanza</h2>
+    <p class="sub">Con esta app armas cotizaciones en PDF y las mandas por WhatsApp. Todo lo tuyo (servicios, precios, nombres y condiciones) lo puedes cambiar para tu oficio. ¿Cómo quieres empezar?</p>
+    <div class="opts">
+      <button type="button" id="w-hvac">Con ejemplo de aire acondicionado y refrigeración<small>Trae 12 servicios de ejemplo con precios que tú cambias.</small></button>
+      <button type="button" id="w-blank">Empezar en blanco<small>Para cualquier otro oficio: tú escribes tus servicios.</small></button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+
+  <section class="biz" aria-label="Datos del negocio">
+    <div>
+      <h1 id="biz-nombre-display"></h1>
+      <p id="biz-giro-display"></p>
+    </div>
+    <div class="biz-meta" id="biz-meta"></div>
+  </section>
+  <p class="demo-note"><b>Se guarda solo:</b> tu catálogo, tus ajustes y la cotización que estás armando quedan guardados en este teléfono. Si cierras la app a medias, al abrirla la encuentras igual.</p>
+
+  <details class="card cfg" id="cfg">
+    <summary>⚙️ Ajustes: mi negocio, IVA, folio, condiciones y respaldo</summary>
+    <div class="grid2">
+      <div class="field"><label class="f" for="cfg-nombre">Nombre de tu negocio *</label><input id="cfg-nombre" type="text" maxlength="80" autocomplete="organization" placeholder="Ej. Plomería Rápida López" /></div>
+      <div class="field"><label class="f" for="cfg-giro">A qué te dedicas</label><input id="cfg-giro" type="text" maxlength="120" placeholder="Ej. Plomería residencial y comercial" /></div>
+      <div class="field"><label class="f" for="cfg-tecnico">Responsable (nombre que firma)</label><input id="cfg-tecnico" type="text" maxlength="80" autocomplete="name" /></div>
+      <div class="field"><label class="f" for="cfg-tel">WhatsApp o teléfono</label><input id="cfg-tel" type="tel" maxlength="30" autocomplete="tel" /></div>
+      <div class="field"><label class="f" for="cfg-email">Correo</label><input id="cfg-email" type="email" maxlength="80" autocomplete="email" /></div>
+      <div class="field"><label class="f" for="cfg-dir">Dirección</label><input id="cfg-dir" type="text" maxlength="160" autocomplete="street-address" /></div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>Cómo llamas a tus dos columnas de precio</h3>
+      <div class="grid2">
+        <div class="field"><label class="f" for="cfg-l1">Columna 1</label><input id="cfg-l1" type="text" maxlength="18" placeholder="Material" /><div class="hint">Ej. Equipo / material, Refacciones, Material</div></div>
+        <div class="field"><label class="f" for="cfg-l2">Columna 2</label><input id="cfg-l2" type="text" maxlength="18" placeholder="Mano de obra" /><div class="hint">Ej. Mano de obra, Servicio, Instalación</div></div>
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>IVA y folio</h3>
+      <div class="grid2">
+        <div class="field"><label class="f" for="cfg-iva">IVA por defecto (%)</label><input id="cfg-iva" type="number" min="0" max="100" step="0.01" inputmode="decimal" /><div class="hint">16% es la tasa general; 8% si aplicas el estímulo fronterizo; 0 si no cobras IVA. En cada cotización lo puedes cambiar.</div></div>
+        <div class="field"><label class="f" for="cfg-prefijo">Prefijo del folio</label><input id="cfg-prefijo" type="text" maxlength="8" placeholder="COT" /><div class="hint">Solo letras y números. Ej. COT → COT-2026-0001</div></div>
+        <div class="field"><label class="f" for="cfg-folio">Número de la cotización actual</label><input id="cfg-folio" type="number" min="1" max="99999" step="1" inputmode="numeric" /><div class="hint">Cada «Nueva cotización» suma uno.</div></div>
+      </div>
+      <p class="note-fiscal">CotizAvanza calcula subtotal, IVA y total. No calcula retenciones ni genera facturas (CFDI): eso lo resuelves con tu contador.</p>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>Condiciones que salen en el PDF</h3>
+      <div class="field"><label class="f" for="cfg-cond">Una condición por línea</label><textarea id="cfg-cond" rows="6" maxlength="6000"></textarea></div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>Plantilla de servicios</h3>
+      <p class="hint" style="margin:0 0 8px">Reemplaza tu catálogo, los nombres de columnas y las condiciones. No toca los datos de tu negocio, el IVA ni el folio.</p>
+      <div class="btn-row">
+        <select class="sel" id="cfg-tpl" aria-label="Plantilla"><option value="hvac">Aire acondicionado y refrigeración (ejemplo)</option><option value="blank">En blanco</option></select>
+        <button type="button" class="btn-ghost" id="cfg-tpl-go">Cargar plantilla</button>
+      </div>
+    </div>
+
+    <div class="cfg-sec">
+      <h3>Respaldo</h3>
+      <p class="hint" style="margin:0 0 8px">Guarda tus ajustes y tu catálogo en un archivo. Si cambias de teléfono o pierdes los datos, los recuperas con «Importar».</p>
+      <div class="btn-row">
+        <button type="button" class="btn-ghost" id="cfg-export">Exportar respaldo</button>
+        <button type="button" class="btn-ghost" id="cfg-import">Importar respaldo</button>
+        <input type="file" id="cfg-file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </details>
+
+  <div class="layout">
+    <div class="main">
+
+      <!-- 1. Cliente -->
+      <section class="card" aria-labelledby="h-cliente">
+        <h2 id="h-cliente"><span class="step">1</span> Datos del cliente</h2>
+        <p class="sub">Aparecen tal cual en el PDF y en el mensaje de WhatsApp.</p>
+        <div class="grid2">
+          <div class="field">
+            <label class="f" for="cli-nombre">Nombre del cliente *</label>
+            <input id="cli-nombre" type="text" placeholder="Ej. Laura Gómez" autocomplete="off" maxlength="120" />
+          </div>
+          <div class="field">
+            <label class="f" for="cli-tel">WhatsApp del cliente</label>
+            <input id="cli-tel" type="tel" placeholder="Ej. 55 9876 5432" autocomplete="off" maxlength="30" />
+            <div class="hint">Con este número se abre el envío por WhatsApp.</div>
+          </div>
+          <div class="field full">
+            <label class="f" for="cli-dir">Dirección del servicio</label>
+            <input id="cli-dir" type="text" placeholder="Calle, número, colonia, ciudad" maxlength="200" />
+          </div>
+          <div class="field full">
+            <label class="f" for="cli-notas">Notas para el cliente (opcional)</label>
+            <textarea id="cli-notas" placeholder="Ej. Acceso por la azotea. Llamar antes de llegar." maxlength="600"></textarea>
+          </div>
+        </div>
+        <p class="err" id="err-cliente">Falta el nombre del cliente para generar el PDF.</p>
+      </section>
+
+      <!-- 2. Catálogo -->
+      <section class="card" aria-labelledby="h-catalogo">
+        <h2 id="h-catalogo"><span class="step">2</span> Catálogo de servicios — tus precios</h2>
+        <p class="sub">Los servicios, los textos y los precios son <b>tuyos</b>: edítalos, agrega los que necesites o borra los que no uses. Si cambias un precio aquí, se actualiza en las líneas de la cotización actual que no hayas editado a mano. Todo se guarda solo en este teléfono.</p>
+        <div class="chips" id="cat-chips" role="group" aria-label="Filtrar catálogo"></div>
+        <div class="catalog" id="catalog"></div>
+        <div class="save-bar">
+          <button type="button" class="btn-ghost" id="btn-new-svc">+ Nuevo servicio</button>
+          <span class="save-status" id="save-status"></span>
+        </div>
+        <datalist id="cat-list"></datalist>
+      </section>
+
+      <!-- 3. Detalle -->
+      <section class="card" aria-labelledby="h-detalle">
+        <h2 id="h-detalle"><span class="step">3</span> Detalle de la cotización</h2>
+        <p class="sub">Ajusta cantidad y precios de cada concepto.</p>
+        <div id="items"></div>
+        <p class="items-hint">Los precios que cambies aquí valen solo para esta cotización; tu catálogo no se modifica.</p>
+        <p class="err" id="err-items">Agrega al menos un servicio del catálogo para generar el PDF.</p>
+
+        <div class="custom-box">
+          <h3>¿No está en el catálogo? Agrega un concepto personalizado</h3>
+          <div class="grid2">
+            <div class="field full">
+              <label class="f" for="cus-nombre">Concepto</label>
+              <input id="cus-nombre" type="text" placeholder="Ej. Cambio de pieza especial" maxlength="120" />
+            </div>
+            <div class="field">
+              <label class="f" for="cus-c1" id="lbl-cus1">Material ($)</label>
+              <input id="cus-c1" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" />
+            </div>
+            <div class="field">
+              <label class="f" for="cus-c2" id="lbl-cus2">Mano de obra ($)</label>
+              <input id="cus-c2" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" />
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <button type="button" class="btn-ghost" id="cus-add">+ Agregar concepto</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="side">
+      <!-- 4. Totales -->
+      <section class="card" aria-labelledby="h-totales">
+        <h2 id="h-totales"><span class="step">4</span> Totales y condiciones</h2>
+        <div class="rowline"><span id="lbl-t1">Material</span><b id="t-c1">$0</b></div>
+        <div class="rowline"><span id="lbl-t2">Mano de obra</span><b id="t-c2">$0</b></div>
+        <div class="rowline"><span>Subtotal</span><b id="t-subtotal">$0</b></div>
+
+        <div class="opt-row">
+          <button type="button" class="switch" id="sw-desc" role="switch" aria-checked="false" aria-label="Aplicar descuento"></button>
+          <span class="lbl">Descuento</span>
+          <span class="seg" role="group" aria-label="Tipo de descuento">
+            <button type="button" id="desc-pct" aria-pressed="true">%</button>
+            <button type="button" id="desc-monto" aria-pressed="false">$</button>
+          </span>
+          <span class="grow"><span class="mini-input"><span id="desc-prefix">%</span><input id="desc-val" type="number" min="0" step="0.01" inputmode="decimal" value="0" aria-label="Valor del descuento" /></span></span>
+        </div>
+        <div class="rowline" id="row-desc" style="display:none"><span>Descuento aplicado</span><b id="t-desc">−$0</b></div>
+
+        <div class="opt-row">
+          <button type="button" class="switch" id="sw-iva" role="switch" aria-checked="true" aria-label="Incluir IVA"></button>
+          <span class="lbl">IVA</span>
+          <span class="pct-chips" id="iva-chips" role="group" aria-label="Tasa de IVA">
+            <button type="button" data-r="16" aria-pressed="false">16%</button>
+            <button type="button" data-r="8" aria-pressed="false">8%</button>
+            <button type="button" data-r="0" aria-pressed="false">0%</button>
+          </span>
+          <span class="grow"><span class="mini-input"><span>%</span><input id="iva-val" type="number" min="0" max="100" step="0.01" inputmode="decimal" aria-label="Tasa de IVA en porcentaje" /></span></span>
+        </div>
+        <div class="rowline" id="row-iva"><span id="lbl-iva">IVA (16%)</span><b id="t-iva">$0</b></div>
+
+        <div class="rowline total"><span>Total</span><b id="t-total">$0</b></div>
+
+        <div class="opt-row" style="border-top:1px solid var(--line)">
+          <span class="lbl">Anticipo</span>
+          <span class="pct-chips" id="ant-chips" role="group" aria-label="Porcentaje de anticipo">
+            <button type="button" data-pct="30" aria-pressed="false">30%</button>
+            <button type="button" data-pct="50" aria-pressed="true">50%</button>
+            <button type="button" data-pct="70" aria-pressed="false">70%</button>
+          </span>
+          <span class="grow"><span class="mini-input"><span>$</span><input id="ant-val" type="number" min="0" step="0.01" inputmode="decimal" value="0" aria-label="Monto del anticipo" /></span></span>
+        </div>
+        <div class="rowline"><span>Anticipo para apartar</span><b id="t-anticipo">$0</b></div>
+        <div class="rowline saldo"><span>Saldo al terminar el trabajo</span><b id="t-saldo">$0</b></div>
+
+        <div class="opt-row">
+          <span class="lbl">Vigencia</span>
+          <select class="sel" id="vigencia" aria-label="Vigencia de la cotización">
+            <option value="7">7 días</option>
+            <option value="15" selected>15 días</option>
+            <option value="30">30 días</option>
+          </select>
+          <span class="hint" style="margin:0" id="vigencia-hasta"></span>
+        </div>
+      </section>
+
+      <!-- 5. Estado -->
+      <section class="card" aria-labelledby="h-estado">
+        <h2 id="h-estado"><span class="step">5</span> Estado de la cotización</h2>
+        <p class="sub">Muévela conforme avance el trato con el cliente.</p>
+        <div class="status-grid" id="status-grid">
+          <button type="button" class="status-btn st-borrador" data-status="borrador" aria-pressed="true"><span class="dot"></span>Borrador</button>
+          <button type="button" class="status-btn st-enviada" data-status="enviada" aria-pressed="false"><span class="dot"></span>Enviada</button>
+          <button type="button" class="status-btn st-aprobada" data-status="aprobada" aria-pressed="false"><span class="dot"></span>Aprobada</button>
+          <button type="button" class="status-btn st-anticipo" data-status="anticipo" aria-pressed="false"><span class="dot"></span>Anticipo recibido</button>
+        </div>
+      </section>
+
+      <!-- 6. Acciones -->
+      <section class="card" aria-labelledby="h-acciones">
+        <h2 id="h-acciones"><span class="step">6</span> PDF y envío</h2>
+        <div class="actions">
+          <button type="button" class="btn-share" id="btn-share">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            Compartir PDF
+          </button>
+          <button type="button" class="btn-pdf" id="btn-pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+            Descargar PDF formal
+          </button>
+          <a class="btn-wa" id="btn-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>
+            Enviar resumen por WhatsApp
+          </a>
+          <button type="button" class="btn-new" id="btn-new">Nueva cotización (folio siguiente)</button>
+          <p class="act-note">Para mandar el PDF como archivo, toca «Compartir PDF» y elige WhatsApp: ahí el PDF sí va adjunto, junto con el resumen. El botón verde solo envía el resumen en texto, porque WhatsApp no permite adjuntar archivos desde un enlace.</p>
+          <p class="act-note">En iPhone, «Compartir PDF» también sirve para guardarlo fácil: elige «Guardar en Archivos» y quedará en tu carpeta de Archivos con el nombre del folio.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Vista previa -->
+  <section class="card" aria-labelledby="h-previa">
+    <h2 id="h-previa">Vista previa del documento</h2>
+    <p class="sub">Así se ve la cotización que recibe el cliente. El PDF descargable lleva el mismo contenido, en formato formal.</p>
+    <div class="doc" id="doc-preview"></div>
+  </section>
+
+  </div><!-- /app -->
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/vendor/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var moneyFmt = new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:0,maximumFractionDigits:2});
+  function num(v){ var n = parseFloat(v); return isNaN(n)||n<0 ? 0 : n; }
+  function r2(n){ return Math.round((n + 1e-9) * 100) / 100; }
+  function money(n){ return moneyFmt.format(r2(n||0)); }
+  function str(v,max){ return typeof v === "string" ? v.slice(0,max) : ""; }
+  function price(v){ var n = Number(v); return (isFinite(n) && n >= 0 && n <= 1e8) ? r2(n) : 0; }
+  function rate(v){ var n = Number(v); return (isFinite(n) && n >= 0 && n <= 100) ? r2(n) : 16; }
+  function newId(){ return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+  /* ---------- Almacenamiento local ---------- */
+  var K_CFG = "cz_config_v1", K_DRAFT = "cz_borrador_v1";
+  var storageOk = true;
+  function lsGet(k){ try { var r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ storageOk = false; return false; } }
+
+  /* ---------- Plantillas de arranque ---------- */
+  var TEMPLATES = {
+    hvac: {
+      giro: "Aire acondicionado y refrigeración",
+      labels: ["Equipo / material","Mano de obra"],
+      condiciones: [
+        "Precios en pesos mexicanos (MXN). El equipo incluye garantía del fabricante por 12 meses; la mano de obra tiene garantía de 90 días.",
+        "Para apartar fecha de instalación o reparación se requiere el anticipo indicado; el saldo se liquida al terminar y probar el trabajo.",
+        "La instalación básica incluye hasta 3 m de tubería, base y puesta en marcha. No incluye obra civil, albañilería ni trabajos de herrería.",
+        "Si durante el trabajo se detecta una falla adicional no visible en la visita, se cotiza por separado antes de repararla.",
+        "Los tiempos de entrega de equipo están sujetos a existencia del proveedor; se confirma fecha al recibir el anticipo."
+      ],
+      catalogo: [
+        {id:"hvac-inst12", cat:"Instalación", nombre:"Instalación de minisplit 12,000 BTU (1 ton)", desc:"Equipo inverter frío/calor, base, hasta 3 m de tubería, vacío, carga y puesta en marcha.", c1:9490, c2:3500},
+        {id:"hvac-inst18", cat:"Instalación", nombre:"Instalación de minisplit 18,000 BTU (1.5 ton)", desc:"Equipo inverter frío/calor, base, hasta 3 m de tubería, vacío, carga y puesta en marcha.", c1:13990, c2:4200},
+        {id:"hvac-inst24", cat:"Instalación", nombre:"Instalación de minisplit 24,000 BTU (2 ton)", desc:"Equipo inverter frío/calor, base, hasta 3 m de tubería, vacío, carga y puesta en marcha.", c1:18490, c2:4800},
+        {id:"hvac-elec", cat:"Instalación", nombre:"Instalación eléctrica dedicada para minisplit", desc:"Pastilla termomagnética, cableado hasta 10 m y centro de carga. Requisito para garantía del equipo.", c1:1480, c2:1320},
+        {id:"hvac-mant", cat:"Mantenimiento", nombre:"Mantenimiento preventivo a minisplit", desc:"Lavado de evaporador y condensador, limpieza de filtros y drenaje, revisión de gas y consumo eléctrico.", c1:300, c2:900},
+        {id:"hvac-mantref", cat:"Mantenimiento", nombre:"Mantenimiento a refrigerador o vitrina comercial", desc:"Limpieza de condensador, revisión de sellos, termostato, niveles de gas y consumo eléctrico.", c1:350, c2:1050},
+        {id:"hvac-gas410", cat:"Gas y refrigeración", nombre:"Carga de gas refrigerante R-410A", desc:"Recuperación, vacío del sistema y carga completa de gas R-410A por equipo, con prueba de enfriamiento.", c1:1750, c2:950},
+        {id:"hvac-gas22", cat:"Gas y refrigeración", nombre:"Carga de gas refrigerante R-22", desc:"Recuperación, vacío del sistema y carga completa de gas R-22 por equipo, con prueba de enfriamiento.", c1:1950, c2:950},
+        {id:"hvac-fuga", cat:"Reparación", nombre:"Detección y reparación de fuga + vacío y recarga", desc:"Prueba con nitrógeno, soldadura del punto de fuga, vacío profundo y recarga de gas.", c1:1150, c2:1650},
+        {id:"hvac-tarjeta", cat:"Reparación", nombre:"Reparación de tarjeta electrónica", desc:"Diagnóstico, reparación o cambio de tarjeta de control y prueba completa del equipo.", c1:2400, c2:1500},
+        {id:"hvac-reub", cat:"Reparación", nombre:"Desinstalación y reubicación de minisplit", desc:"Recuperación de gas, desmontaje, traslado dentro del mismo inmueble, reinstalación y puesta en marcha.", c1:600, c2:2400},
+        {id:"hvac-diag", cat:"Reparación", nombre:"Visita y diagnóstico", desc:"Revisión completa del equipo y reporte de fallas. El costo se bonifica si se aprueba la reparación.", c1:0, c2:500}
+      ]
+    },
+    blank: {
+      giro: "",
+      labels: ["Material","Mano de obra"],
+      condiciones: [
+        "Precios en pesos mexicanos (MXN).",
+        "Para apartar la fecha del trabajo se requiere el anticipo indicado; el saldo se liquida al terminar.",
+        "Si durante el trabajo se detecta algo adicional que no se pudo ver en la visita, se cotiza por separado antes de realizarlo."
+      ],
+      catalogo: []
+    }
+  };
+  function clone(x){ return JSON.parse(JSON.stringify(x)); }
+  function newConfig(tpl){
+    var T = TEMPLATES[tpl] || TEMPLATES.blank;
+    return { v:1, negocio:{nombre:"", giro:T.giro, tecnico:"", tel:"", email:"", dir:""},
+      labels:T.labels.slice(), condiciones:T.condiciones.slice(), iva:16, folio:{prefijo:"COT", num:1}, catalogo:clone(T.catalogo) };
+  }
+  /* Valida y normaliza una configuración (desde el teléfono o desde un respaldo importado) */
+  function cleanConfig(raw){
+    if(!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    var n = (raw.negocio && typeof raw.negocio === "object") ? raw.negocio : {};
+    var out = { v:1 };
+    out.negocio = { nombre:str(n.nombre,80).trim(), giro:str(n.giro,120), tecnico:str(n.tecnico,80), tel:str(n.tel,30), email:str(n.email,80), dir:str(n.dir,160) };
+    var l = Array.isArray(raw.labels) ? raw.labels : [];
+    out.labels = [ str(l[0],18).trim() || "Material", str(l[1],18).trim() || "Mano de obra" ];
+    out.condiciones = (Array.isArray(raw.condiciones) ? raw.condiciones : []).slice(0,20).map(function(x){ return str(x,400).trim(); }).filter(Boolean);
+    out.iva = rate(raw.iva);
+    var f = (raw.folio && typeof raw.folio === "object") ? raw.folio : {};
+    out.folio = { prefijo: /^[A-Za-z0-9]{1,8}$/.test(f.prefijo || "") ? f.prefijo : "COT", num: Math.min(99999, Math.max(1, parseInt(f.num,10) || 1)) };
+    var seen = {}; out.catalogo = [];
+    (Array.isArray(raw.catalogo) ? raw.catalogo : []).slice(0,300).forEach(function(s){
+      if(!s || typeof s !== "object") return;
+      var nombre = str(s.nombre,120).trim(); if(!nombre) return;
+      var id = str(s.id,40) || newId(); while(seen[id]) id = newId(); seen[id] = 1;
+      out.catalogo.push({ id:id, cat:str(s.cat,40).trim() || "General", nombre:nombre, desc:str(s.desc,300), c1:price(s.c1), c2:price(s.c2) });
+    });
+    return out;
+  }
+
+  var CFG = null;
+  var STATUS_LABEL = {borrador:"Borrador", enviada:"Enviada", aprobada:"Aprobada", anticipo:"Anticipo recibido"};
+  var state = null, uid = 0, editing = {}, restoring = false;
+
+  function freshState(){
+    return { items:[], catFilter:"Todos", descOn:false, descType:"pct", ivaOn:true, ivaRate: CFG ? CFG.iva : 16,
+      antPct:50, antManual:null, status:"borrador", vigencia:15, creada:new Date().toISOString() };
+  }
+  function folio(){
+    return CFG.folio.prefijo + "-" + new Date(state.creada).getFullYear() + "-" + String(CFG.folio.num).padStart(4,"0");
+  }
+  function today(){ return new Date(); }
+  function fmtDate(d){ return d.toLocaleDateString("es-MX",{day:"numeric",month:"long",year:"numeric"}); }
+  function vigenciaDate(){ var d = today(); d.setDate(d.getDate() + state.vigencia); return d; }
+  function fmtRate(r){ return String(+Number(r).toFixed(2)); }
+
+  /* ---------- Guardado automático ---------- */
+  var cfgTimer = null, draftTimer = null;
+  function setSaveStatus(){
+    var st = $("save-status"); if(!st) return;
+    st.innerHTML = storageOk ? "<b>Se guarda solo</b> en este teléfono." : "⚠️ <b>Este navegador no deja guardar</b> (¿modo privado?). Tus cambios se perderán al cerrar.";
+  }
+  function saveConfigNow(){ if(!CFG) return; lsSet(K_CFG, CFG); setSaveStatus(); }
+  function scheduleCfgSave(){ clearTimeout(cfgTimer); cfgTimer = setTimeout(saveConfigNow, 250); }
+  function draftObject(){
+    return { v:1, creada:state.creada,
+      items: state.items.map(function(i){ return {nombre:i.nombre, c1:i.c1, c2:i.c2, qty:i.qty, catId:i.catId||null, manual:!!i.manual}; }),
+      descOn:state.descOn, descType:state.descType, descVal:$("desc-val").value,
+      ivaOn:state.ivaOn, ivaRate:state.ivaRate, antPct:state.antPct, antManual:state.antManual, status:state.status, vigencia:state.vigencia,
+      cliente: cliente() };
+  }
+  function saveDraftNow(){ if(!CFG || !state || restoring) return; lsSet(K_DRAFT, draftObject()); setSaveStatus(); }
+  function scheduleDraft(){ if(restoring) return; clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 200); }
+  function flushAll(){ clearTimeout(draftTimer); clearTimeout(cfgTimer); if(CFG && state){ saveDraftNow(); saveConfigNow(); } }
+  window.addEventListener("pagehide", flushAll);
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") flushAll(); });
+
+  function restoreDraft(){
+    var d = lsGet(K_DRAFT);
+    if(!d || typeof d !== "object" || !Array.isArray(d.items)) return false;
+    restoring = true;
+    var had = false;
+    state.creada = (typeof d.creada === "string" && !isNaN(Date.parse(d.creada))) ? d.creada : state.creada;
+    state.items = d.items.slice(0,200).map(function(i){
+      uid++;
+      var q = parseInt(i && i.qty,10);
+      var cid = (i && typeof i.catId === "string" && CFG.catalogo.some(function(s){ return s.id === i.catId; })) ? i.catId : null;
+      return {uid:uid, nombre:str(i && i.nombre,120) || "Concepto", c1:price(i && i.c1), c2:price(i && i.c2), qty:(isNaN(q)||q<1)?1:Math.min(q,9999), catId:cid, manual:!!(i && i.manual)};
+    });
+    state.descOn = !!d.descOn; state.descType = d.descType === "monto" ? "monto" : "pct";
+    $("desc-val").value = String(num(d.descVal) || 0);
+    state.ivaOn = d.ivaOn !== false; state.ivaRate = rate(d.ivaRate);
+    state.antPct = [30,50,70].indexOf(d.antPct) >= 0 ? d.antPct : 50;
+    state.antManual = (d.antManual === null || d.antManual === undefined) ? null : price(d.antManual);
+    state.status = STATUS_LABEL[d.status] ? d.status : "borrador";
+    state.vigencia = [7,15,30].indexOf(parseInt(d.vigencia,10)) >= 0 ? parseInt(d.vigencia,10) : 15;
+    var c = (d.cliente && typeof d.cliente === "object") ? d.cliente : {};
+    $("cli-nombre").value = str(c.nombre,120); $("cli-tel").value = str(c.tel,30); $("cli-dir").value = str(c.dir,200); $("cli-notas").value = str(c.notas,600);
+    had = state.items.length > 0 || !!c.nombre;
+    restoring = false;
+    return had;
+  }
+
+  /* ---------- Textos del negocio y nombres de columnas ---------- */
+  function syncBiz(){
+    var b = CFG.negocio;
+    $("biz-nombre-display").textContent = b.nombre || "Tu negocio — escribe el nombre en Ajustes";
+    $("biz-giro-display").textContent = b.giro || "";
+    var box = $("biz-meta"); box.textContent = "";
+    function line(t){ if(!t) return; var d = document.createElement("div"); d.textContent = t; box.appendChild(d); }
+    line(b.tecnico ? b.tecnico + " · Responsable" : "");
+    line([b.tel ? "WhatsApp " + b.tel : "", b.email].filter(Boolean).join(" · "));
+    line(b.dir);
+    $("folioTop").textContent = folio(); $("folio-chip").hidden = false;
+  }
+  function applyLabels(){
+    var L = CFG.labels;
+    $("lbl-t1").textContent = L[0]; $("lbl-t2").textContent = L[1];
+    $("lbl-cus1").textContent = L[0] + " ($)"; $("lbl-cus2").textContent = L[1] + " ($)";
+    renderCatalog(); renderItems(); recalc();
+  }
+
+  /* ---------- Catálogo ---------- */
+  function categories(){
+    var seen = {}, out = [];
+    CFG.catalogo.forEach(function(s){ if(!seen[s.cat]){ seen[s.cat] = 1; out.push(s.cat); } });
+    return out;
+  }
+  function renderChips(){
+    var cats = categories();
+    if(state.catFilter !== "Todos" && cats.indexOf(state.catFilter) < 0) state.catFilter = "Todos";
+    var box = $("cat-chips"); box.textContent = "";
+    ["Todos"].concat(cats).forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = c;
+      b.setAttribute("aria-pressed", c === state.catFilter ? "true" : "false");
+      b.addEventListener("click", function(){ state.catFilter = c; renderChips(); renderCatalog(); });
+      box.appendChild(b);
+    });
+    var dl = $("cat-list"); dl.textContent = "";
+    cats.forEach(function(c){ var o = document.createElement("option"); o.value = c; dl.appendChild(o); });
+  }
+  function fld(labelText, el){
+    var wrap = document.createDocumentFragment();
+    var l = document.createElement("label"); l.className = "fld"; l.textContent = labelText;
+    wrap.appendChild(l); wrap.appendChild(el); return wrap;
+  }
+  function mkInput(type, val, attrs){
+    var i = document.createElement("input"); i.type = type; i.value = val;
+    Object.keys(attrs||{}).forEach(function(k){ i.setAttribute(k, attrs[k]); });
+    return i;
+  }
+  /* Un cambio de precio en el catálogo se refleja en las líneas de la cotización que no se editaron a mano */
+  function onSvcPrice(s){
+    var changed = false;
+    state.items.forEach(function(it){ if(it.catId === s.id && !it.manual){ it.c1 = s.c1; it.c2 = s.c2; changed = true; } });
+    if(changed) renderItems();
+    recalc(); scheduleCfgSave();
+  }
+  function buildCard(s){
+    var L = CFG.labels;
+    var el = document.createElement("div"); el.className = "svc";
+    el.innerHTML = '<span class="cat-tag"></span><h3></h3><p class="desc"></p><div class="edit-prices"></div>' +
+      '<div class="total-row"><span class="t"><small>Total por unidad</small><span class="svc-total"></span></span><span class="svc-actions" style="margin-left:auto"></span></div>';
+    el.querySelector(".cat-tag").textContent = s.cat;
+    el.querySelector("h3").textContent = s.nombre;
+    var d = el.querySelector(".desc"); d.textContent = s.desc; if(!s.desc) d.hidden = true;
+    var ep = el.querySelector(".edit-prices");
+    var totalEl = el.querySelector(".svc-total");
+    function upd(){ totalEl.textContent = money(s.c1 + s.c2); }
+    [["c1",L[0]],["c2",L[1]]].forEach(function(p){
+      var box = document.createElement("div");
+      var lab = document.createElement("label"); lab.textContent = p[1] + " ($)"; box.appendChild(lab);
+      var m = document.createElement("span"); m.className = "money";
+      var sp = document.createElement("span"); sp.textContent = "$"; m.appendChild(sp);
+      var inp = mkInput("number", s[p[0]], {min:"0", step:"0.01", inputmode:"decimal", "aria-label":p[1]});
+      inp.addEventListener("input", function(){ s[p[0]] = price(inp.value); upd(); onSvcPrice(s); });
+      m.appendChild(inp); box.appendChild(m); ep.appendChild(box);
+    });
+    upd();
+    var act = el.querySelector(".svc-actions");
+    var ed = document.createElement("button"); ed.type = "button"; ed.className = "edit-btn"; ed.textContent = "✎ Editar";
+    ed.addEventListener("click", function(){ editing[s.id] = true; renderCatalog(); });
+    var add = document.createElement("button"); add.type = "button"; add.className = "add-btn"; add.textContent = "+ Agregar";
+    add.addEventListener("click", function(){
+      addItem({nombre:s.nombre, c1:s.c1, c2:s.c2, catId:s.id});
+      add.textContent = "✓ Agregado"; add.classList.add("added");
+      setTimeout(function(){ add.textContent = "+ Agregar"; add.classList.remove("added"); }, 1100);
+      toast("Agregado con tu precio: " + s.nombre + " — " + money(s.c1 + s.c2));
+    });
+    act.appendChild(ed); act.appendChild(add);
+    return el;
+  }
+  function buildEditor(s){
+    var L = CFG.labels;
+    var el = document.createElement("div"); el.className = "svc editing";
+    var nom = mkInput("text", s.nombre, {maxlength:"120", placeholder:"Nombre del servicio o concepto"});
+    nom.addEventListener("input", function(){ s.nombre = nom.value; scheduleCfgSave(); });
+    var cat = mkInput("text", s.cat, {maxlength:"40", list:"cat-list", placeholder:"Ej. Instalación"});
+    cat.addEventListener("input", function(){ s.cat = cat.value; scheduleCfgSave(); });
+    var des = document.createElement("textarea"); des.value = s.desc; des.maxLength = 300; des.placeholder = "Qué incluye (opcional)";
+    des.addEventListener("input", function(){ s.desc = des.value; scheduleCfgSave(); });
+    var p1 = mkInput("number", s.c1, {min:"0", step:"0.01", inputmode:"decimal"});
+    p1.addEventListener("input", function(){ s.c1 = price(p1.value); onSvcPrice(s); });
+    var p2 = mkInput("number", s.c2, {min:"0", step:"0.01", inputmode:"decimal"});
+    p2.addEventListener("input", function(){ s.c2 = price(p2.value); onSvcPrice(s); });
+    el.appendChild(fld("Nombre", nom)); el.appendChild(fld("Categoría", cat)); el.appendChild(fld("Descripción", des));
+    el.appendChild(fld(L[0] + " ($)", p1)); el.appendChild(fld(L[1] + " ($)", p2));
+    var row = document.createElement("div"); row.className = "btn-row"; row.style.marginTop = "8px";
+    var ok = document.createElement("button"); ok.type = "button"; ok.className = "add-btn"; ok.style.marginLeft = "0"; ok.textContent = "Listo";
+    ok.addEventListener("click", function(){
+      s.nombre = s.nombre.trim();
+      if(!s.nombre){ toast("Escribe el nombre del servicio."); nom.focus(); return; }
+      s.cat = s.cat.trim() || "General";
+      delete editing[s.id]; saveConfigNow(); renderChips(); renderCatalog();
+    });
+    var del = document.createElement("button"); del.type = "button"; del.className = "danger-btn"; del.textContent = "Eliminar";
+    del.addEventListener("click", function(){
+      if(!confirm("¿Eliminar «" + (s.nombre || "este servicio") + "» del catálogo? Las cotizaciones y líneas ya armadas no cambian.")) return;
+      CFG.catalogo = CFG.catalogo.filter(function(x){ return x.id !== s.id; });
+      state.items.forEach(function(it){ if(it.catId === s.id) it.catId = null; });
+      delete editing[s.id]; saveConfigNow(); scheduleDraft(); renderChips(); renderCatalog();
+    });
+    row.appendChild(ok); row.appendChild(del); el.appendChild(row);
+    return el;
+  }
+  function renderCatalog(){
+    var box = $("catalog"); box.textContent = "";
+    var list = CFG.catalogo.filter(function(s){ return state.catFilter === "Todos" || s.cat === state.catFilter; });
+    if(!list.length){
+      var e = document.createElement("div"); e.className = "empty"; e.style.gridColumn = "1/-1";
+      e.innerHTML = "<b>Tu catálogo está vacío</b>Toca «+ Nuevo servicio» para agregar el primero, o carga una plantilla en Ajustes.";
+      box.appendChild(e); return;
+    }
+    list.forEach(function(s){ box.appendChild(editing[s.id] ? buildEditor(s) : buildCard(s)); });
+  }
+  $("btn-new-svc").addEventListener("click", function(){
+    if(!CFG) return;
+    var s = {id:newId(), cat: state.catFilter !== "Todos" ? state.catFilter : "General", nombre:"", desc:"", c1:0, c2:0};
+    CFG.catalogo.push(s); editing[s.id] = true; renderCatalog();
+    var inp = $("catalog").querySelector(".svc.editing input"); if(inp) { inp.focus(); inp.scrollIntoView({block:"center"}); }
+  });
+
+  /* ---------- Detalle ---------- */
+  function addItem(s){
+    uid++;
+    state.items.push({uid:uid, nombre:s.nombre, c1:s.c1, c2:s.c2, qty:1, catId:s.catId||null, manual:false});
+    renderItems(); recalc();
+  }
+  function renderItems(){
+    var L = CFG.labels;
+    var box = $("items"); box.textContent = "";
+    if(!state.items.length){
+      box.innerHTML = '<div class="empty"><b>Sin servicios todavía</b>Toca “Agregar” en el catálogo o crea un concepto personalizado.</div>';
+      return;
+    }
+    state.items.forEach(function(it){
+      var el = document.createElement("div"); el.className = "item";
+      el.innerHTML =
+        '<div class="item-head"><h3></h3>' +
+        '<button type="button" class="icon-btn" aria-label="Quitar concepto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg></button></div>' +
+        '<div class="item-grid">' +
+          '<div class="mini"><label class="l1"></label><span class="money"><span>$</span><input type="number" min="0" step="0.01" inputmode="decimal" data-f="c1"></span></div>' +
+          '<div class="mini"><label class="l2"></label><span class="money"><span>$</span><input type="number" min="0" step="0.01" inputmode="decimal" data-f="c2"></span></div>' +
+          '<div class="mini qty"><label>Cantidad</label><span class="qty-ctrl"><button type="button" data-q="-1" aria-label="Quitar uno">−</button><input type="number" min="1" step="1" inputmode="numeric" data-f="qty"><button type="button" data-q="1" aria-label="Agregar uno">+</button></span></div>' +
+        '</div>' +
+        '<div class="item-foot"><span class="unit"></span><span>Importe <b class="imp"></b></span></div>';
+      el.querySelector("h3").textContent = it.nombre;
+      el.querySelector(".l1").textContent = L[0] + " ($)"; el.querySelector(".l2").textContent = L[1] + " ($)";
+      var in1 = el.querySelector('[data-f="c1"]'), in2 = el.querySelector('[data-f="c2"]'), inQty = el.querySelector('[data-f="qty"]');
+      in1.value = it.c1; in2.value = it.c2; inQty.value = it.qty;
+      function updImp(){
+        el.querySelector(".unit").textContent = money(it.c1) + " " + L[0].toLowerCase() + " + " + money(it.c2) + " " + L[1].toLowerCase();
+        el.querySelector(".imp").textContent = money((it.c1 + it.c2) * it.qty);
+      }
+      updImp();
+      in1.addEventListener("input", function(){ it.c1 = price(in1.value); it.manual = true; updImp(); recalc(); });
+      in2.addEventListener("input", function(){ it.c2 = price(in2.value); it.manual = true; updImp(); recalc(); });
+      inQty.addEventListener("input", function(){ var q = parseInt(inQty.value,10); it.qty = isNaN(q)||q<1 ? 1 : Math.min(q,9999); updImp(); recalc(); });
+      Array.prototype.forEach.call(el.querySelectorAll("[data-q]"), function(b){
+        b.addEventListener("click", function(){
+          it.qty = Math.min(9999, Math.max(1, it.qty + parseInt(b.getAttribute("data-q"),10)));
+          inQty.value = it.qty; updImp(); recalc();
+        });
+      });
+      el.querySelector(".icon-btn").addEventListener("click", function(){
+        state.items = state.items.filter(function(x){ return x.uid !== it.uid; });
+        renderItems(); recalc();
+      });
+      box.appendChild(el);
+    });
+  }
+  $("cus-add").addEventListener("click", function(){
+    var n = $("cus-nombre").value.trim();
+    if(!n){ toast("Escribe el nombre del concepto personalizado."); $("cus-nombre").focus(); return; }
+    addItem({nombre:n, c1:price($("cus-c1").value), c2:price($("cus-c2").value), catId:null});
+    $("cus-nombre").value = ""; $("cus-c1").value = ""; $("cus-c2").value = "";
+    toast("Concepto agregado al detalle.");
+  });
+
+  /* ---------- Totales ---------- */
+  function totals(){
+    var s1 = 0, s2 = 0;
+    state.items.forEach(function(it){ s1 += it.c1 * it.qty; s2 += it.c2 * it.qty; });
+    s1 = r2(s1); s2 = r2(s2);
+    var subtotal = r2(s1 + s2);
+    var desc = 0;
+    if(state.descOn){
+      var v = num($("desc-val").value);
+      desc = r2(state.descType === "pct" ? subtotal * Math.min(v,100) / 100 : Math.min(v, subtotal));
+    }
+    var base = r2(subtotal - desc);
+    var iva = state.ivaOn ? r2(base * state.ivaRate / 100) : 0;
+    var total = r2(base + iva);
+    var anticipo = state.antManual !== null ? Math.min(state.antManual, total) : r2(total * state.antPct / 100);
+    return {s1:s1, s2:s2, subtotal:subtotal, desc:desc, base:base, iva:iva, total:total, anticipo:anticipo, saldo:r2(total - anticipo)};
+  }
+  function recalc(){
+    if(!CFG || !state) return;
+    var t = totals();
+    $("t-c1").textContent = money(t.s1);
+    $("t-c2").textContent = money(t.s2);
+    $("t-subtotal").textContent = money(t.subtotal);
+    $("row-desc").style.display = state.descOn && t.desc > 0 ? "" : "none";
+    $("t-desc").textContent = "−" + money(t.desc);
+    $("row-iva").style.display = state.ivaOn ? "" : "none";
+    $("lbl-iva").textContent = "IVA (" + fmtRate(state.ivaRate) + "%)";
+    $("t-iva").textContent = money(t.iva);
+    $("t-total").textContent = money(t.total);
+    if(state.antManual === null){ $("ant-val").value = t.anticipo ? r2(t.anticipo) : ""; }
+    $("t-anticipo").textContent = money(t.anticipo);
+    $("t-saldo").textContent = money(t.saldo);
+    $("vigencia-hasta").textContent = "Válida hasta el " + fmtDate(vigenciaDate());
+    $("folioTop").textContent = folio();
+    renderPreview(t);
+    updateWaLinks(t);
+    scheduleDraft();
+  }
+  function paintSwitches(){
+    $("sw-desc").setAttribute("aria-checked", state.descOn ? "true" : "false");
+    $("sw-iva").setAttribute("aria-checked", state.ivaOn ? "true" : "false");
+    $("desc-pct").setAttribute("aria-pressed", state.descType === "pct" ? "true" : "false");
+    $("desc-monto").setAttribute("aria-pressed", state.descType === "monto" ? "true" : "false");
+    $("desc-prefix").textContent = state.descType === "pct" ? "%" : "$";
+    Array.prototype.forEach.call($("iva-chips").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", Number(b.getAttribute("data-r")) === state.ivaRate ? "true" : "false"); });
+    $("iva-val").value = fmtRate(state.ivaRate);
+    Array.prototype.forEach.call($("ant-chips").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", state.antManual === null && Number(b.getAttribute("data-pct")) === state.antPct ? "true" : "false"); });
+    Array.prototype.forEach.call($("status-grid").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-status") === state.status ? "true" : "false"); });
+    $("vigencia").value = String(state.vigencia);
+  }
+  $("sw-desc").addEventListener("click", function(){ state.descOn = !state.descOn; paintSwitches(); recalc(); });
+  $("sw-iva").addEventListener("click", function(){ state.ivaOn = !state.ivaOn; paintSwitches(); recalc(); });
+  $("desc-pct").addEventListener("click", function(){ state.descType = "pct"; paintSwitches(); recalc(); });
+  $("desc-monto").addEventListener("click", function(){ state.descType = "monto"; paintSwitches(); recalc(); });
+  $("desc-val").addEventListener("input", recalc);
+  Array.prototype.forEach.call($("iva-chips").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ state.ivaRate = Number(b.getAttribute("data-r")); state.ivaOn = true; paintSwitches(); recalc(); });
+  });
+  $("iva-val").addEventListener("input", function(){
+    var v = parseFloat($("iva-val").value);
+    if(isNaN(v) || v < 0) return;
+    state.ivaRate = Math.min(100, r2(v));
+    Array.prototype.forEach.call($("iva-chips").querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", Number(b.getAttribute("data-r")) === state.ivaRate ? "true" : "false"); });
+    recalc();
+  });
+  Array.prototype.forEach.call($("ant-chips").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ state.antPct = parseInt(b.getAttribute("data-pct"),10); state.antManual = null; paintSwitches(); recalc(); });
+  });
+  $("ant-val").addEventListener("input", function(){
+    var v = $("ant-val").value;
+    state.antManual = v === "" ? null : price(v);
+    paintSwitches(); recalc();
+  });
+  $("vigencia").addEventListener("change", function(){ state.vigencia = parseInt($("vigencia").value,10); recalc(); });
+
+  /* ---------- Cliente y estado ---------- */
+  ["cli-nombre","cli-tel","cli-dir","cli-notas"].forEach(function(id){ $(id).addEventListener("input", recalc); });
+  function cliente(){
+    return { nombre:$("cli-nombre").value.trim(), tel:$("cli-tel").value.trim(), dir:$("cli-dir").value.trim(), notas:$("cli-notas").value.trim() };
+  }
+  Array.prototype.forEach.call($("status-grid").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){
+      state.status = b.getAttribute("data-status"); paintSwitches(); recalc();
+      toast("Estado: " + STATUS_LABEL[state.status]);
+    });
+  });
+  function setStatus(s){ state.status = s; paintSwitches(); }
+
+  /* ---------- Vista previa ---------- */
+  function bizLines(){
+    var b = CFG.negocio;
+    return { l2: [b.dir, b.tel ? "Tel. " + b.tel : "", b.email].filter(Boolean) };
+  }
+  function renderPreview(t){
+    var c = cliente(), b = CFG.negocio, L = CFG.labels;
+    var rows = "";
+    if(state.items.length){
+      state.items.forEach(function(it){
+        rows += "<tr><td class='ctr'>" + it.qty + "</td><td>" + esc(it.nombre) + "</td>" +
+          "<td class='num'>" + money(it.c1 * it.qty) + "</td><td class='num'>" + money(it.c2 * it.qty) + "</td>" +
+          "<td class='num'><b>" + money((it.c1 + it.c2) * it.qty) + "</b></td></tr>";
+      });
+    } else {
+      rows = "<tr><td colspan='5' class='doc-empty'>Agrega servicios del catálogo para ver el desglose aquí.</td></tr>";
+    }
+    var conds = CFG.condiciones.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("");
+    var contacto = bizLines().l2.join(" · ");
+    $("doc-preview").innerHTML =
+      '<div class="doc-head"><div><b>' + esc(b.nombre || "Tu negocio") + '</b><span>' + esc(b.giro) + (b.giro && contacto ? '<br>' : '') + esc(contacto) + '</span></div>' +
+      '<div class="folio"><span>COTIZACIÓN</span><b>' + esc(folio()) + '</b><span>' + fmtDate(today()) + '</span></div></div>' +
+      '<div class="doc-sec"><h4>Cliente</h4><div><b>' + esc(c.nombre || "— Sin nombre todavía —") + '</b>' +
+      (c.tel ? "<br>WhatsApp: " + esc(c.tel) : "") + (c.dir ? "<br>" + esc(c.dir) : "") +
+      (c.notas ? "<br><i>Nota: " + esc(c.notas) + "</i>" : "") + '</div>' +
+      '<div style="margin-top:6px">Estado: <span class="badge b-' + state.status + '"><span class="dot"></span>' + STATUS_LABEL[state.status] + '</span></div></div>' +
+      '<div class="doc-sec"><h4>Desglose</h4><table><thead><tr><th class="ctr">Cant.</th><th>Concepto</th><th class="num">' + esc(L[0]) + '</th><th class="num">' + esc(L[1]) + '</th><th class="num">Importe</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="doc-totals">' +
+        '<div class="rowline"><span>Subtotal</span><b>' + money(t.subtotal) + '</b></div>' +
+        (state.descOn && t.desc > 0 ? '<div class="rowline"><span>Descuento</span><b>−' + money(t.desc) + '</b></div>' : "") +
+        (state.ivaOn ? '<div class="rowline"><span>IVA (' + fmtRate(state.ivaRate) + '%)</span><b>' + money(t.iva) + '</b></div>' : '<div class="rowline"><span>IVA</span><b>No incluido</b></div>') +
+        '<div class="rowline total"><span>Total</span><b>' + money(t.total) + '</b></div>' +
+        '<div class="rowline"><span>Anticipo (' + Math.round(t.total ? t.anticipo / t.total * 100 : 0) + '%)</span><b>' + money(t.anticipo) + '</b></div>' +
+        '<div class="rowline"><span>Saldo al terminar</span><b>' + money(t.saldo) + '</b></div>' +
+      '</div>' +
+      '<div style="clear:both"></div>' +
+      '<div class="vig">Vigencia: esta cotización es válida hasta el ' + fmtDate(vigenciaDate()) + ' (' + state.vigencia + ' días).</div>' +
+      (conds ? '<div class="doc-sec"><h4>Condiciones</h4><ol class="doc-cond">' + conds + '</ol></div>' : '') +
+      '<div class="doc-sec" style="color:#7b8fa0;font-size:11px">Cotización generada con CotizAvanza. Este documento no es una factura (CFDI).</div>';
+  }
+
+  /* ---------- WhatsApp ---------- */
+  function waText(t){
+    var c = cliente();
+    var lines = [];
+    lines.push("Hola " + (c.nombre || "") + ", te comparto tu cotización de " + (CFG.negocio.nombre || "mi negocio") + ".");
+    lines.push("");
+    lines.push("Folio: " + folio());
+    state.items.forEach(function(it){
+      lines.push("• " + it.qty + " × " + it.nombre + " — " + money((it.c1 + it.c2) * it.qty));
+    });
+    lines.push("");
+    lines.push("Subtotal: " + money(t.subtotal));
+    if(state.ivaOn) lines.push("IVA (" + fmtRate(state.ivaRate) + "%): " + money(t.iva));
+    lines.push("Total: " + money(t.total) + (state.ivaOn ? " (IVA incluido)" : " (sin IVA)"));
+    lines.push("Anticipo para apartar: " + money(t.anticipo));
+    lines.push("Saldo al terminar: " + money(t.saldo));
+    lines.push("Vigencia: hasta el " + fmtDate(vigenciaDate()) + ".");
+    lines.push("");
+    lines.push("Enseguida te envío el PDF con el desglose completo. Quedo atento para agendar.");
+    return lines.join("\n");
+  }
+  function waHref(t){
+    var digits = cliente().tel.replace(/\D/g,"");
+    var phone = "";
+    if(digits.length === 10) phone = "52" + digits;
+    else if(digits.length >= 12) phone = digits;
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(waText(t));
+  }
+  function updateWaLinks(t){ $("btn-wa").href = waHref(t); }
+  $("btn-wa").addEventListener("click", function(e){
+    if(!state.items.length){ e.preventDefault(); showErr("items"); toast("Agrega al menos un servicio antes de enviar."); return; }
+    if(state.status === "borrador"){ setStatus("enviada"); recalc(); toast("Cotización marcada como Enviada."); }
+  });
+
+  /* ---------- Validación ---------- */
+  function showErr(which){
+    $("err-cliente").classList.toggle("show", which === "cliente");
+    $("err-items").classList.toggle("show", which === "items");
+    if(which === "cliente") $("cli-nombre").focus();
+  }
+  function validate(){
+    if(!CFG.negocio.nombre){ $("cfg").open = true; $("cfg-nombre").focus(); toast("Escribe el nombre de tu negocio en Ajustes."); return false; }
+    if(!state.items.length){ showErr("items"); toast("Agrega al menos un servicio del catálogo."); return false; }
+    if(!cliente().nombre){ showErr("cliente"); toast("Falta el nombre del cliente."); return false; }
+    $("err-cliente").classList.remove("show"); $("err-items").classList.remove("show");
+    return true;
+  }
+
+  /* ---------- PDF ---------- */
+  function buildPDF(){
+    if(!validate()) return null;
+    if(!window.jspdf || !window.jspdf.jsPDF){
+      toast("El generador de PDF no cargó. Cierra y vuelve a abrir la app.");
+      return null;
+    }
+    var t = totals(), c = cliente(), b = CFG.negocio, L = CFG.labels;
+    var doc = new window.jspdf.jsPDF({unit:"mm", format:"letter"});
+    var W = 216, M = 16, right = W - M;
+    var y = 0;
+
+    doc.setFillColor(13,42,71); doc.rect(0,0,W,30,"F");
+    doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(15);
+    doc.text(doc.splitTextToSize(b.nombre, 120)[0], M, 12);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(169,198,218);
+    var yy = 17.5;
+    if(b.giro){ doc.text(doc.splitTextToSize(b.giro, 120)[0], M, yy); yy += 5; }
+    var contact = [b.dir, b.tel ? "Tel. " + b.tel : "", b.email].filter(Boolean).join("  ·  ");
+    if(contact){ doc.text(doc.splitTextToSize(contact, 125)[0], M, yy); }
+    doc.setTextColor(255,255,255); doc.setFontSize(9);
+    doc.text("COTIZACIÓN", right, 10, {align:"right"});
+    doc.setFont("helvetica","bold"); doc.setFontSize(13.5);
+    doc.text(folio(), right, 16.5, {align:"right"});
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(169,198,218);
+    doc.text(fmtDate(today()), right, 22, {align:"right"});
+
+    y = 38;
+    doc.setFontSize(9); doc.setFont("helvetica","bold"); doc.setTextColor(10,125,143);
+    doc.text("CLIENTE", M, y); y += 5.5;
+    doc.setTextColor(20,36,51); doc.setFontSize(11); doc.setFont("helvetica","bold");
+    var nameLines = doc.splitTextToSize(c.nombre || "—", W - M*2);
+    doc.text(nameLines, M, y); y += nameLines.length * 5;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(70,88,102);
+    if(c.tel){ doc.text("WhatsApp: " + c.tel, M, y); y += 5; }
+    if(c.dir){ var dirLines = doc.splitTextToSize(c.dir, W - M*2); doc.text(dirLines, M, y); y += dirLines.length * 4.8 + 0.5; }
+    if(c.notas){ var nl = doc.splitTextToSize("Nota: " + c.notas, W - M*2); doc.text(nl, M, y); y += nl.length * 4.8 + 0.5; }
+    doc.setFontSize(9.5); doc.setTextColor(20,36,51);
+    doc.text("Estado: " + STATUS_LABEL[state.status], M, y); y += 8;
+
+    var cols = {cant:M, conc:M+14, c1:right-62, c2:right-31, imp:right};
+    doc.setFillColor(238,243,246); doc.rect(M, y-5, W-M*2, 8, "F");
+    doc.setFont("helvetica","bold"); doc.setTextColor(51,71,90);
+    function fitText(txt, x, yv, maxW){
+      var size = 8.5; doc.setFontSize(size);
+      while(size > 5.5 && doc.getTextWidth(txt) > maxW){ size -= 0.5; doc.setFontSize(size); }
+      doc.text(txt, x, yv, {align:"right"});
+    }
+    doc.setFontSize(8.5);
+    doc.text("CANT.", cols.cant+6, y, {align:"center"});
+    doc.text("CONCEPTO", cols.conc, y);
+    fitText(L[0].toUpperCase(), cols.c1, y, 29);
+    fitText(L[1].toUpperCase(), cols.c2, y, 29);
+    doc.setFontSize(8.5); doc.text("IMPORTE", cols.imp, y, {align:"right"});
+    y += 2;
+    doc.setDrawColor(13,42,71); doc.setLineWidth(0.6); doc.line(M, y, right, y); y += 6;
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(28,43,56);
+    state.items.forEach(function(it){
+      var nl2 = doc.splitTextToSize(it.nombre, 78);
+      if(y > 245){ doc.addPage(); y = 20; }
+      doc.text(String(it.qty), cols.cant+6, y, {align:"center"});
+      doc.text(nl2, cols.conc, y);
+      doc.text(money(it.c1 * it.qty), cols.c1, y, {align:"right"});
+      doc.text(money(it.c2 * it.qty), cols.c2, y, {align:"right"});
+      doc.setFont("helvetica","bold");
+      doc.text(money((it.c1 + it.c2) * it.qty), cols.imp, y, {align:"right"});
+      doc.setFont("helvetica","normal");
+      y += Math.max(1, nl2.length) * 4.8 + 2.5;
+      doc.setDrawColor(226,233,238); doc.setLineWidth(0.3); doc.line(M, y-3.5, right, y-3.5);
+    });
+
+    y += 4;
+    if(y > 235){ doc.addPage(); y = 20; }
+    var tx = right - 62;
+    function trow(label, val, bold, size){
+      doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size || 9.5);
+      doc.setTextColor(60,79,97); doc.text(label, tx, y);
+      doc.setTextColor(20,36,51); doc.text(val, right, y, {align:"right"});
+      y += bold ? 7 : 5.5;
+    }
+    trow("Subtotal", money(t.subtotal));
+    if(state.descOn && t.desc > 0) trow("Descuento", "−" + money(t.desc));
+    if(state.ivaOn) trow("IVA (" + fmtRate(state.ivaRate) + "%)", money(t.iva)); else trow("IVA", "No incluido");
+    doc.setDrawColor(13,42,71); doc.setLineWidth(0.6); doc.line(tx, y-4.5, right, y-4.5);
+    trow("TOTAL", money(t.total), true, 12.5);
+    trow("Anticipo para apartar", money(t.anticipo));
+    trow("Saldo al terminar el trabajo", money(t.saldo));
+    y += 3;
+
+    if(y > 240){ doc.addPage(); y = 20; }
+    doc.setFillColor(253,240,218); doc.setDrawColor(236,201,135);
+    doc.roundedRect(M, y-4.5, W-M*2, 9, 1.5, 1.5, "FD");
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(107,74,8);
+    doc.text("Vigencia: esta cotización es válida hasta el " + fmtDate(vigenciaDate()) + " (" + state.vigencia + " días).", M+4, y+1.5);
+    y += 12;
+
+    if(CFG.condiciones.length){
+      doc.setFontSize(9); doc.setFont("helvetica","bold"); doc.setTextColor(10,125,143);
+      doc.text("CONDICIONES", M, y); y += 4.5;
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.6); doc.setTextColor(82,104,122);
+      CFG.condiciones.forEach(function(cond, i){
+        var lines = doc.splitTextToSize((i+1) + ". " + cond, W - M*2);
+        if(y + lines.length*4 > 262){ doc.addPage(); y = 20; }
+        doc.text(lines, M, y); y += lines.length * 4 + 1.5;
+      });
+    }
+
+    y += 10;
+    if(y > 250){ doc.addPage(); y = 30; }
+    doc.setDrawColor(120,140,155); doc.setLineWidth(0.4);
+    doc.line(M, y, M+70, y); doc.line(right-70, y, right, y);
+    doc.setFontSize(8.5); doc.setTextColor(82,104,122); doc.setFont("helvetica","normal");
+    doc.text(doc.splitTextToSize(b.tecnico ? b.tecnico + " — Responsable" : b.nombre, 70)[0], M, y+5);
+    doc.text(doc.splitTextToSize("Acepto la cotización — " + c.nombre, 70)[0], right-70, y+5);
+
+    doc.setFontSize(8); doc.setTextColor(140,158,172);
+    doc.text("Cotización generada con CotizAvanza. Este documento no es una factura (CFDI).", W/2, 270, {align:"center"});
+    return doc;
+  }
+  function pdfName(){ return "Cotizacion-" + folio() + ".pdf"; }
+  function pdfFile(){
+    var doc = buildPDF();
+    if(!doc) return null;
+    try { return new File([doc.output("blob")], pdfName(), {type:"application/pdf"}); }
+    catch(e){ return null; }
+  }
+  function canShareFiles(file){
+    if(!file || !navigator.share || !navigator.canShare) return false;
+    try { return navigator.canShare({files:[file]}); } catch(e){ return false; }
+  }
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function shareFile(file){
+    var t = totals();
+    var done = function(){ if(state.status === "borrador"){ setStatus("enviada"); recalc(); } };
+    try {
+      var p = navigator.share({files:[file], title:"Cotización " + folio(), text: waText(t)});
+      if(p && p.then){
+        p.then(done).catch(function(err){
+          if(err && err.name === "AbortError") return;
+          toast("No se pudo abrir el menú de compartir. Usa «Descargar PDF».");
+        });
+      } else { done(); }
+    } catch(e){ toast("No se pudo abrir el menú de compartir. Usa «Descargar PDF»."); }
+  }
+  function sharePDF(){
+    var file = pdfFile();
+    if(!file){ return; }
+    if(canShareFiles(file)){ shareFile(file); }
+    else { toast("Este navegador no puede compartir archivos; se descargará el PDF."); downloadPDF(); }
+  }
+  function downloadBlob(blob, name){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function downloadPDF(){
+    var doc = buildPDF();
+    if(!doc) return;
+    var blob = doc.output("blob"), name = pdfName();
+    if(isIOS){
+      var file = null;
+      try { file = new File([blob], name, {type:"application/pdf"}); } catch(e){}
+      if(canShareFiles(file)){ shareFile(file); return; }
+    }
+    downloadBlob(blob, name);
+    toast("PDF descargado: " + name + ". Búscalo en Descargas o en la app Archivos.");
+  }
+  $("btn-pdf").addEventListener("click", downloadPDF);
+  $("btn-share").addEventListener("click", sharePDF);
+
+  /* ---------- Nueva cotización ---------- */
+  function clearQuoteInputs(){
+    $("cli-nombre").value = ""; $("cli-tel").value = ""; $("cli-dir").value = ""; $("cli-notas").value = "";
+    $("desc-val").value = "0";
+  }
+  $("btn-new").addEventListener("click", function(){
+    if((state.items.length || cliente().nombre) && !confirm("¿Empezar una cotización nueva? La que tienes en pantalla se borrará de este teléfono. Si ya la mandaste, tu cliente conserva su PDF.")) return;
+    CFG.folio.num = Math.min(99999, CFG.folio.num + 1);
+    saveConfigNow();
+    state = freshState(); clearQuoteInputs();
+    $("cfg-folio").value = CFG.folio.num;
+    paintSwitches(); renderItems(); recalc(); saveDraftNow();
+    toast("Nueva cotización: " + folio());
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------- Ajustes ---------- */
+  function fillCfgInputs(){
+    var b = CFG.negocio;
+    $("cfg-nombre").value = b.nombre; $("cfg-giro").value = b.giro; $("cfg-tecnico").value = b.tecnico;
+    $("cfg-tel").value = b.tel; $("cfg-email").value = b.email; $("cfg-dir").value = b.dir;
+    $("cfg-l1").value = CFG.labels[0]; $("cfg-l2").value = CFG.labels[1];
+    $("cfg-iva").value = fmtRate(CFG.iva); $("cfg-prefijo").value = CFG.folio.prefijo; $("cfg-folio").value = CFG.folio.num;
+    $("cfg-cond").value = CFG.condiciones.join("\n");
+  }
+  function bindCfg(id, fn){ $(id).addEventListener("input", function(){ if(!CFG) return; fn($(id).value); scheduleCfgSave(); recalc(); }); }
+  ["nombre","giro","tecnico","tel","email","dir"].forEach(function(k){
+    bindCfg("cfg-" + k, function(v){ CFG.negocio[k] = v.slice(0, k === "nombre" || k === "tecnico" || k === "email" ? 80 : k === "giro" ? 120 : k === "tel" ? 30 : 160); syncBiz(); });
+  });
+  bindCfg("cfg-l1", function(v){ CFG.labels[0] = v.trim().slice(0,18) || "Material"; applyLabels(); });
+  bindCfg("cfg-l2", function(v){ CFG.labels[1] = v.trim().slice(0,18) || "Mano de obra"; applyLabels(); });
+  bindCfg("cfg-iva", function(v){ var n = parseFloat(v); if(isNaN(n) || n < 0 || n > 100) return; CFG.iva = r2(n); state.ivaRate = CFG.iva; paintSwitches(); });
+  bindCfg("cfg-prefijo", function(v){ if(/^[A-Za-z0-9]{1,8}$/.test(v)) CFG.folio.prefijo = v; });
+  bindCfg("cfg-folio", function(v){ var n = parseInt(v,10); if(!isNaN(n) && n >= 1 && n <= 99999) CFG.folio.num = n; });
+  bindCfg("cfg-cond", function(v){ CFG.condiciones = v.split(/\r?\n/).map(function(x){ return x.trim().slice(0,400); }).filter(Boolean).slice(0,20); });
+
+  function refreshAll(){
+    state.items.forEach(function(it){ if(it.catId && !CFG.catalogo.some(function(s){ return s.id === it.catId; })) it.catId = null; });
+    editing = {}; fillCfgInputs(); syncBiz(); renderChips(); applyLabels(); paintSwitches(); renderItems(); recalc();
+  }
+  $("cfg-tpl-go").addEventListener("click", function(){
+    var key = $("cfg-tpl").value, T = TEMPLATES[key]; if(!T) return;
+    if(!confirm("Esto reemplaza tu catálogo, los nombres de columnas y las condiciones por los de la plantilla. Tus datos del negocio, el IVA y el folio no cambian. ¿Continuar?")) return;
+    CFG.catalogo = clone(T.catalogo); CFG.labels = T.labels.slice(); CFG.condiciones = T.condiciones.slice();
+    if(!CFG.negocio.giro) CFG.negocio.giro = T.giro;
+    state.catFilter = "Todos"; saveConfigNow(); refreshAll(); toast("Plantilla cargada.");
+  });
+  $("cfg-export").addEventListener("click", function(){
+    var d = new Date(), stamp = d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+    var data = {app:"cotizavanza", v:1, exportado:d.toISOString(), config:CFG};
+    var blob = new Blob([JSON.stringify(data, null, 1)], {type:"application/json"});
+    var name = "cotizavanza-respaldo-" + stamp + ".json";
+    var file = null; try { file = new File([blob], name, {type:"application/json"}); } catch(e){}
+    if(isIOS && canShareFiles(file)){
+      navigator.share({files:[file], title:"Respaldo CotizAvanza"}).catch(function(err){ if(!err || err.name !== "AbortError") downloadBlob(blob, name); });
+    } else { downloadBlob(blob, name); toast("Respaldo descargado: " + name); }
+  });
+  $("cfg-import").addEventListener("click", function(){ $("cfg-file").click(); });
+  $("cfg-file").addEventListener("change", function(){
+    var f = $("cfg-file").files && $("cfg-file").files[0]; $("cfg-file").value = "";
+    if(!f) return;
+    if(f.size > 2000000){ toast("Ese archivo es muy grande para ser un respaldo."); return; }
+    var rd = new FileReader();
+    rd.onload = function(){
+      var data = null; try { data = JSON.parse(String(rd.result)); } catch(e){}
+      var cfg = data && (data.app === "cotizavanza") ? cleanConfig(data.config) : null;
+      if(!cfg){ toast("Ese archivo no es un respaldo válido de CotizAvanza."); return; }
+      if(!confirm("Esto reemplaza tu catálogo, tus ajustes y tus condiciones actuales por los del respaldo (" + cfg.catalogo.length + " servicios). ¿Continuar?")) return;
+      CFG = cfg; state.catFilter = "Todos"; state.ivaRate = CFG.iva; saveConfigNow(); refreshAll(); toast("Respaldo importado.");
+    };
+    rd.onerror = function(){ toast("No se pudo leer el archivo."); };
+    rd.readAsText(f);
+  });
+
+  /* ---------- Inicio ---------- */
+  function start(){
+    $("welcome").hidden = true; $("app").hidden = false;
+    state = freshState();
+    var had = restoreDraft();
+    fillCfgInputs(); syncBiz(); setSaveStatus();
+    renderChips(); applyLabels(); paintSwitches(); renderItems(); recalc();
+    if(had) toast("Recuperamos tu cotización en curso.");
+  }
+  function chooseTemplate(key){
+    CFG = newConfig(key); saveConfigNow(); start();
+    $("cfg").open = true; toast("Listo. Completa los datos de tu negocio en Ajustes.");
+  }
+  $("w-hvac").addEventListener("click", function(){ chooseTemplate("hvac"); });
+  $("w-blank").addEventListener("click", function(){ chooseTemplate("blank"); });
+
+  CFG = cleanConfig(lsGet(K_CFG));
+  if(CFG){ start(); } else { $("welcome").hidden = false; }
+
+  if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("/sw.js").catch(function(){}); });
+  }
+})();
+
+</script>
+</body>
+</html>
